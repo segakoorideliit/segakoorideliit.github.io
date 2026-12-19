@@ -1,0 +1,29 @@
+/* colours and fonts of segakoorideliit.ee */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Unna:wght@700&display=swap');
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1280px;padding:2rem 1rem 4rem;background:#F8F7F2;color:#3E4C97;font:1rem/1.5 Nunito,sans-serif}
+h1,h2{font-family:Unna,serif;line-height:1.2;color:#0B1B38;margin:0}
+h1{font-size:clamp(2rem,5vw,3.25rem)}
+h2{font-size:1.6rem;margin:2.5rem 0 1rem}
+header p{margin:.4rem 0}
+a{color:#3E4C97}
+a:hover{color:#0B1B38}
+:focus-visible{outline:3px solid #BEB180;outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+.fotod{display:flex;flex-wrap:wrap;gap:6px}
+.fotod li{flex:1 1 auto;height:190px;max-width:100%}
+.fotod a{display:block;height:100%}
+.fotod img{height:100%;width:100%;min-width:120px;object-fit:cover;display:block}
+.fotod::after{content:"";flex:1000 0 0}
+.albumid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
+.albumid img{width:100%;height:190px;object-fit:cover;display:block;margin-bottom:.5rem}
+.albumid a{font-weight:700}
+.albumid p{margin:0}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0B1B38;color:#F8F7F2}
+dialog img{width:100%;height:calc(100dvh - 3rem);object-fit:contain;display:block}
+dialog p{margin:0;height:3rem;line-height:3rem;text-align:center}
+dialog button{position:absolute;border:0;background:rgba(11,27,56,.65);color:#F8F7F2;font:2rem/1 Nunito,sans-serif;width:3rem;height:3rem;cursor:pointer}
+dialog .eelmine{left:0;top:calc(50% - 1.5rem)}
+dialog .jargmine{right:0;top:calc(50% - 1.5rem)}
+dialog .sulge{right:0;top:0}
+@media(max-width:600px){.fotod li{height:120px}.fotod img{min-width:80px}}
