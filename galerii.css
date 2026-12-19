@@ -10,8 +10,7 @@ a:hover{color:var(--tint)}
 :focus-visible{outline:3px dashed var(--kuld);outline-offset:4px}
 ul{list-style:none;margin:0;padding:0}
 .tagasi{position:relative;z-index:6;display:flex;align-items:center;gap:1.2rem;margin:0 6.8rem 1.2rem 0;min-height:82px}
-.noodijoon{position:relative;flex:1;min-width:0;max-width:540px;height:82px;margin-left:auto;opacity:0;pointer-events:none;transition:opacity .5s}
-.noodijoon.nahtav{opacity:1;pointer-events:auto}
+.noodijoon{display:none}
 .noodijoon svg{display:block;width:100%;height:100%;overflow:visible}
 .noodijoon .jooned path{fill:none;stroke:var(--tint);stroke-width:1.1;stroke-linecap:round;opacity:.8}
 .noodijoon .voti path{fill:var(--tint)}
@@ -27,7 +26,7 @@ ul{list-style:none;margin:0;padding:0}
 .noodijoon .silt2{position:absolute;right:1.4rem;top:100%;margin-top:-.5rem;font-size:1.05rem;white-space:nowrap}
 .noodijoon.sihik .jooned path{stroke:var(--kuld);stroke-width:2;opacity:1}
 .noodijoon.kinni.lahkub{transform:translateY(-115%)}
-.noodijoon.kinni{transition:transform .38s ease,opacity .5s;transform:translateY(0);position:fixed;z-index:30;top:0;left:0;right:0;max-width:none;height:78px;padding:6px max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));background:var(--leht);box-shadow:0 2px 0 var(--tint),0 8px 18px rgba(11,27,56,.18)}
+.noodijoon.kinni{display:block;transition:transform .38s ease;transform:translateY(0);position:fixed;z-index:30;top:0;left:0;right:0;max-width:none;height:78px;padding:6px max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));background:var(--leht);box-shadow:0 2px 0 var(--tint),0 8px 18px rgba(11,27,56,.18)}
 .noodijoon.kinni svg{max-width:520px;margin:0 auto}
 .noodijoon.kinni .silt2{right:50%;translate:50% 0;margin-top:-1.2rem}
 .lava{position:relative}
