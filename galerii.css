@@ -24,15 +24,15 @@ ul{list-style:none;margin:0;padding:0}
 footer{margin-top:4rem}
 
 /* photos pinned to the page */
-.fotod{display:flex;flex-wrap:wrap;justify-content:center;gap:2.1rem 1.7rem;padding:.75rem 0}
-.fotod li{position:relative;transition:rotate .18s,scale .18s}
+.fotod{display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem .6rem;padding:.5rem 0}
+.fotod li{position:relative;padding:14px 9px 8px;transition:rotate .18s,scale .18s;content-visibility:auto;contain-intrinsic-size:auto 270px auto 206px}
 .fotod li:nth-child(4n+1){rotate:-1.3deg}
 .fotod li:nth-child(4n+2){rotate:.9deg}
 .fotod li:nth-child(4n+3){rotate:-.5deg}
 .fotod li:nth-child(4n){rotate:1.5deg}
 .fotod li:nth-child(7n){rotate:-2deg}
 .fotod li:hover,.fotod li:focus-within{rotate:0deg;scale:1.05;z-index:2}
-.fotod li::before{content:"";position:absolute;z-index:1;top:-10px;left:calc(50% - 29px);width:58px;height:20px;background:rgba(190,177,128,.82);rotate:-3deg;filter:url(#karm);pointer-events:none}
+.fotod li::before{content:"";position:absolute;z-index:1;top:3px;left:calc(50% - 29px);width:58px;height:20px;background:rgba(190,177,128,.82);rotate:-3deg;filter:url(#karm);pointer-events:none}
 .fotod li:nth-child(3n)::before{left:38%;rotate:4deg}
 .fotod li:nth-child(5n)::before{left:55%;rotate:-6deg}
 .fotod a,.albumid a.kaas{display:block;position:relative;padding:8px;background:var(--leht);box-shadow:3px 4px 0 rgba(11,27,56,.13)}
@@ -57,5 +57,5 @@ dialog button:hover{color:var(--kuld)}
 dialog .eelmine{left:0;top:calc(50% - 1.6rem)}
 dialog .jargmine{right:0;top:calc(50% - 1.6rem)}
 dialog .sulge{right:0;top:0}
-@media(max-width:600px){body{font-size:1.25rem}.fotod{gap:1.6rem 1.1rem}.fotod img{height:118px}.hark{display:none}}
+@media(max-width:600px){body{font-size:1.25rem}.fotod{gap:.5rem .2rem}.fotod li{contain-intrinsic-size:auto 180px auto 148px}.fotod img{height:118px}.hark{display:none}}
 @media(prefers-reduced-motion:reduce){.fotod li{transition:none}}
