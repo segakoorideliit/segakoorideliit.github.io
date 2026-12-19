@@ -177,7 +177,7 @@ if (!calm) {
   addEventListener('scroll', () => { if (!hand && !away()) { clearTimeout(outT); box.classList.remove('kinni', 'lahkub'); } }, { passive: true });
   function lift(note, x, y) {
     const fly = note.cloneNode(true); fly.classList.add('lend'); fly.removeAttribute('style'); document.body.append(fly);
-    note.classList.add('voetud'); hand = { note, fly }; pinIn(); move(x, y); if (navigator.vibrate) navigator.vibrate(12);
+    note.classList.add('voetud'); hand = { note, fly }; pt = 0; vx = vy = 0; wary.clear(); pinIn(); move(x, y); if (navigator.vibrate) navigator.vibrate(12);
   }
   const holes = [...document.querySelectorAll('.urg')]; let aim = null;
   function holeAt(x, y) {
@@ -232,7 +232,78 @@ if (!calm) {
     setTimeout(() => { u.classList.add('veab'); u.classList.remove('neelab'); if (aim === u) aim = null; u.style.left = to[0] + 'px'; u.style.top = to[1] + 'px'; }, 150);
     setTimeout(() => u.classList.remove('veab'), 720); setTimeout(() => m.remove(), 1000);
   }
-  function move(x, y) { if (hand) { hand.fly.style.left = x + 'px'; hand.fly.style.top = y + 'px';
+  const tufts = [...document.querySelectorAll('.tutt.vaba')], wary = new Set(), WIN = Math.min(230, Math.max(150, innerWidth * .5));
+  const BIRD = '<svg viewBox="-40 -184 100 186"><path d="M0 0v-70M0 -36l-5 3M16 0l-6-34 6-36M10 -34l6 2M-9 0h13M9 0h13"/><path class="k" d="M-16 -86c2-22 30-30 48-16 10 8 8 26-8 32-18 6-42 2-40-16z"/>' +
+    '<path d="M-14 -84c-10 2-18 8-22 16 10-2 18-4 26-8M2 -92c8-4 18-2 22 6M26 -100c6-14 4-30-2-40"/><circle class="k" cx="22" cy="-148" r="10"/><path class="nokk" d="M31 -150l26 5-25 4"/>' +
+    '<path d="M16 -157c-4-8-2-14 4-18M21 -158c0-7 3-12 8-14"/><circle class="silm" cx="25" cy="-150" r="2.2"/><g class="prillid"><path d="M11 -152h24"/><path d="M13 -153h9v5c0 3-9 3-9 0zM25 -153h9v5c0 3-9 3-9 0z"/></g></svg>';
+  let las = null, px = 0, py = 0, vx = 0, vy = 0, pt = 0;
+  const rope = document.createElementNS(NS, 'svg'); rope.setAttribute('class', 'koie'); rope.innerHTML = '<path/><ellipse/>'; document.body.append(rope);
+  const ropeLine = rope.firstChild, ropeLoop = rope.lastChild;
+  function tones(list) {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { return; }
+    const t = ac.currentTime + .02;
+    list.forEach(([at, f0, f1, d, vol, type]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + d);
+      g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(vol, t + at + .01); g.gain.linearRampToValueAtTime(0, t + at + d);
+      o.connect(g).connect(ac.destination); o.start(t + at); o.stop(t + at + d + .02); });
+  }
+  function watch(x, y) {
+    const now = performance.now(); if (pt) { const dt = Math.max(8, now - pt); vx = vx * .6 + (x - px) / dt * .4; vy = vy * .6 + (y - py) / dt * .4; }
+    px = x; py = y; pt = now; if (calm || las) return;
+    for (const t of tufts) { if (t.hidden || !t.classList.contains('lahedal')) continue;
+      const b = t.querySelector('.rohi').getBoundingClientRect(), fx = b.left + b.width / 2, d = Math.hypot(x - fx, y - b.top - b.height / 2);
+      if (d > 150) wary.delete(t);
+      else if (d < 85 && !wary.has(t)) { wary.add(t); if (Math.random() < .25) { rise(t, x > fx ? 1 : -1); return; } } }
+  }
+  function rise(t, dir) {
+    const b = document.createElement('span'); b.className = 'kurg'; b.style.setProperty('--d', dir * (+getComputedStyle(t).getPropertyValue('--f') || 1));
+    b.innerHTML = BIRD; t.prepend(b); void b.offsetWidth; b.classList.add('pysti');
+    las = { t, b, dir, phase: 'rise', t0: performance.now() }; requestAnimationFrame(step);
+  }
+  const beak = () => { const q = las.b.getBoundingClientRect(); return [q.left + q.width / 2 + las.dir * q.width * .14, q.top + q.height * .22]; };
+  function draw2(ox, oy, lx, ly, sag, rx, ry) {
+    ropeLine.setAttribute('d', `M${ox} ${oy}Q${(ox + lx) / 2} ${(oy + ly) / 2 + sag} ${lx} ${ly}`);
+    ropeLoop.setAttribute('cx', lx); ropeLoop.setAttribute('cy', ly); ropeLoop.setAttribute('rx', rx); ropeLoop.setAttribute('ry', ry); rope.style.display = 'block';
+  }
+  function step(now) {
+    const L = las; if (!L) return; const e = now - L.t0, [ox, oy] = beak();
+    if (L.phase === 'rise') { if (e > 240) { if (!hand) { duck(); return; }
+      const still = now - pt > 90, lead = Math.min(1, 70 / (Math.hypot(vx, vy) * 260 || 1));
+      L.phase = 'throw'; L.t0 = now; L.tx = px + (still ? 0 : vx * 260 * lead); L.ty = py - 18 + (still ? 0 : vy * 260 * lead); tones([[0, 300, 900, .22, .07]]); } }
+    else if (L.phase === 'throw') { const p = Math.min(1, e / 460), w = Math.sin(p * Math.PI);
+      draw2(ox, oy, ox + (L.tx - ox) * p, oy + (L.ty - oy) * p - w * 70, -30 * w, 17, 7 + 4 * Math.sin(e / 40));
+      if (p >= 1) { L.t0 = now;
+        if (hand && Math.hypot(px - L.tx, py - 18 - L.ty) < 42) { L.phase = 'taut'; L.cx = px; L.cy = py; L.far = 0; tones([[0, 220, 140, .07, .3, 'triangle']]); if (navigator.vibrate) navigator.vibrate(20); }
+        else L.phase = 'back'; } }
+    else if (L.phase === 'taut') { const d = Math.hypot(px - ox, py - oy); L.far = Math.max(L.far, Math.hypot(px - L.cx, py - L.cy));
+      draw2(ox, oy, px, py - 18, Math.max(0, 26 - d / 8), 13, 6);
+      if (d > WIN && L.far > 25) { snap(); return; }
+      if (e > 1500) { take(); return; } }
+    else if (L.phase === 'back') { const p = Math.min(1, e / 420);
+      draw2(ox, oy, L.tx + (ox - L.tx) * p, L.ty + 40 * Math.sin(Math.min(1, p * 2) * Math.PI / 2) * (1 - p) + (oy - L.ty) * p, 30 * (1 - p), 17 * (1 - p) + 2, 7 * (1 - p) + 1);
+      if (p >= 1) { duck(); return; } }
+    else if (L.phase === 'reel') { const p = Math.min(1, e / 340);
+      draw2(ox, oy, L.rx + (ox - L.rx) * p, L.ry + (oy - L.ry) * p, 0, 13 * (1 - p) + 2, 6 * (1 - p) + 1);
+      if (p >= 1) { rope.style.display = 'none'; return; } }
+    requestAnimationFrame(step);
+  }
+  function duck() { const L = las; las = null; rope.style.display = 'none'; if (!L) return; L.b.classList.remove('pysti'); setTimeout(() => L.b.remove(), 300); }
+  function snap() {
+    const L = las; las = null; rope.style.display = 'none'; L.b.classList.add('kukub'); setTimeout(() => L.b.remove(), 500);
+    tones([[0, 700, 160, .16, .2, 'triangle'], [.22, 500, 420, .06, .12], [.32, 400, 330, .06, .12], [.42, 310, 250, .08, .12]]); if (navigator.vibrate) navigator.vibrate([10, 40, 10]);
+  }
+  function take() {
+    const L = las, h = hand; if (!h) { duck(); return; }
+    const [ox, oy] = beak(), fly = h.fly, fought = L.far > 25; let over = false; const done = () => { if (!over) { over = true; fly.remove(); } };
+    hand = null; box.classList.remove('sihik'); clearTimeout(moleT); if (aim) { aim.classList.remove('neelab'); aim = null; }
+    if (fly.animate) fly.animate([{ transform: 'rotate(8deg)', opacity: 1 }, { transform: `translate(${ox - px}px,${oy - py + 44}px) rotate(-40deg) scale(.3)`, opacity: .2 }], { duration: 340, easing: 'ease-in', fill: 'forwards' }).onfinish = done;
+    setTimeout(done, 450); h.note.remove(); setTimeout(spawn, 2600);
+    L.phase = 'reel'; L.t0 = performance.now(); L.rx = px; L.ry = py - 18;
+    L.t.classList.remove('sahin'); void L.t.offsetWidth; L.t.classList.add('sahin');
+    if (fought) setTimeout(() => { L.b.classList.add('voitis'); play([['G5', 2], ['E5', 2], ['A5', 1], ['G5', 1], ['E5', 2]]); }, 420);
+    setTimeout(() => { if (las === L) duck(); }, fought ? 2500 : 750); pinOut(fought ? 3200 : 1400);
+  }
+  function move(x, y) { if (hand) { hand.fly.style.left = x + 'px'; hand.fly.style.top = y + 'px'; watch(x, y);
     const h = holeAt(x, y); if (h !== aim) { if (aim) aim.classList.remove('neelab'); if (h) h.classList.add('neelab'); aim = h;
       clearTimeout(moleT); if (h && Math.random() < 1 / 3) moleT = setTimeout(() => { if (hand && aim === h) dragHole(h); }, 330); }
     const r = box.getBoundingClientRect(); box.classList.toggle('sihik', y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24); } }
@@ -243,7 +314,8 @@ if (!calm) {
     n.style.top = Math.max(0, Math.min(r.height - 40, isNaN(ey) ? py : ey + (py - ey) * k)) + 'px';
   }
   function drop(x, y) {
-    if (!hand) return; const r = box.getBoundingClientRect(), ok = y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24;
+    if (!hand) return; if (las && las.phase === 'taut') { take(); return; }
+    const r = box.getBoundingClientRect(), ok = y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24;
     const n = hand.note, fly = hand.fly, hole = ok ? null : holeAt(x, y); hand = null; box.classList.remove('sihik'); lastDur = 0;
     clearTimeout(moleT); if (aim) { aim.classList.remove('neelab'); aim = null; }
     if (hole) { swallow(hole, fly, x, y); n.remove(); setTimeout(spawn, 2600); pinOut(1400); return; }
