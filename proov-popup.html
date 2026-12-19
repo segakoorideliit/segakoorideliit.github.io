@@ -31,8 +31,8 @@ ul{list-style:none;margin:0;padding:0}
 .logo svg{display:block;width:100%;height:auto}
 
 /* photos: cards standing on the page */
-.fotod{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5.2rem 3rem;padding:1rem 0 3rem}
-.fotod li{position:relative;transform:translateZ(calc((var(--i) - 2.5) * 34px))}
+.fotod{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5.6rem 4rem;padding:1rem 0 3rem}
+.fotod li{position:relative;transform:translateZ(calc((var(--i) - 2.5) * 20px))}
 .kaart{display:block;position:relative;padding:8px;background:var(--leht);transform-origin:50% 100%;transform:rotateX(-88deg);opacity:0;
   transition:transform .75s cubic-bezier(.2,1.5,.35,1),opacity .2s;transition-delay:calc(var(--i) * 70ms)}
 .pysti .kaart{transform:rotateX(-5deg) rotateZ(calc((var(--i) - 2.5) * .7deg));opacity:1}
@@ -127,7 +127,7 @@ d.addEventListener('close', () => { links[i].focus(); });
 // the eye: 18 % down the window, sliding sideways with the pointer; cards pop up when they come into view
 const lava=document.querySelector('.lava'); let mx=.5, tick=false;
 function eye(){tick=false; const r=lava.getBoundingClientRect();
-  lava.style.perspectiveOrigin=(r.width*(.5+(mx-.5)*.9))+'px '+(innerHeight*.18-r.top)+'px';}
+  lava.style.perspectiveOrigin=(r.width*(.5+(mx-.5)*.5))+'px '+(innerHeight*.18-r.top)+'px';}
 function ask(){ if(!tick){tick=true; requestAnimationFrame(eye);} }
 addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
 addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'){mx=e.clientX/innerWidth; ask();} });
