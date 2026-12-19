@@ -18,11 +18,12 @@ ul{list-style:none;margin:0;padding:0}
 .noodijoon .pead ellipse{fill:var(--kuld);stroke:var(--tint);stroke-width:.9}
 .noodijoon .pead .punkt{fill:var(--tint)}
 .noodijoon .pead path{fill:none;stroke:var(--tint);stroke-width:1.3;stroke-linecap:round}
-.noodijoon .puhasta{cursor:pointer;display:none}
-.noodijoon.taidetud .puhasta{display:block}
+.noodijoon .puhasta,.noodijoon .viimane{cursor:pointer;display:none}
+.noodijoon.taidetud .puhasta,.noodijoon.mitu .viimane{display:block}
 .noodijoon.taidetud svg{cursor:pointer}
-.noodijoon .puhasta circle{fill:var(--leht);stroke:var(--tint);stroke-width:1}
-.noodijoon .puhasta path{stroke:var(--tint);stroke-width:1.3;stroke-linecap:round}
+.noodijoon .puhasta circle,.noodijoon .viimane circle{fill:var(--leht);stroke:var(--tint);stroke-width:1}
+.noodijoon .viimane path{fill:none}
+.noodijoon .puhasta path,.noodijoon .viimane path{stroke:var(--tint);stroke-width:1.3;stroke-linecap:round}
 .noodijoon .silt2{position:absolute;right:1.4rem;top:100%;margin-top:-.5rem;font-size:1.05rem;white-space:nowrap}
 .noodijoon.sihik .jooned path{stroke:var(--kuld);stroke-width:2;opacity:1}
 .noodijoon.kinni.lahkub{transform:translateY(-115%)}
