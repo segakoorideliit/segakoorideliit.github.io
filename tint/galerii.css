@@ -32,7 +32,7 @@ footer{margin-top:4rem}
 .fotod li:nth-child(4n){rotate:1.5deg}
 .fotod li:nth-child(7n){rotate:-2deg}
 .fotod li:hover,.fotod li:focus-within{rotate:0deg;scale:1.05;z-index:2}
-.fotod li::before{content:"";position:absolute;z-index:1;top:-10px;left:calc(50% - 29px);width:58px;height:20px;background:rgba(190,177,128,.82);rotate:-3deg;filter:url(#karm)}
+.fotod li::before{content:"";position:absolute;z-index:1;top:-10px;left:calc(50% - 29px);width:58px;height:20px;background:rgba(190,177,128,.82);rotate:-3deg;filter:url(#karm);pointer-events:none}
 .fotod li:nth-child(3n)::before{left:38%;rotate:4deg}
 .fotod li:nth-child(5n)::before{left:55%;rotate:-6deg}
 .fotod a,.albumid a.kaas{display:block;position:relative;padding:8px;background:var(--leht);box-shadow:3px 4px 0 rgba(11,27,56,.13)}
