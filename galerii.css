@@ -37,7 +37,12 @@ ul{list-style:none;margin:0;padding:0}
 .noot::before{content:"";position:absolute;inset:-12px}
 .noot.tulek{opacity:0;scale:.2}
 .noot svg{display:block;width:100%;height:100%;fill:none;stroke:var(--kuld);stroke-width:2.4;stroke-linecap:round;filter:url(#karm);animation:holju 4.2s ease-in-out var(--d,0s) infinite alternate}
-.noot ellipse{fill:var(--kuld)}
+.noot ellipse,.noot .t{fill:var(--kuld)}
+.noot .t{stroke:none}
+.noot .tala{stroke-width:4.6;stroke-linecap:butt}
+.noot.paar{width:46px;height:54px;margin:-27px 0 0 -23px}
+.noot.ei{animation:ei .5s}
+@keyframes ei{25%{translate:-7px 0}50%{translate:6px 0}75%{translate:-3px 0}}
 @keyframes holju{from{transform:translateY(-8px) rotate(2deg)}to{transform:translateY(8px) rotate(13deg)}}
 .noot.voetud{visibility:hidden}
 .noot.lend{position:fixed;z-index:40;margin:-44px 0 0 -15px;transform:rotate(8deg);pointer-events:none;cursor:grabbing;transition:none}

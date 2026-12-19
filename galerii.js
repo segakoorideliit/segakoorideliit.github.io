@@ -80,8 +80,12 @@ if (!calm) {
   const yOf = p => 59 - STEPS.indexOf(p) * 4.5;                       // staff lines at y = 50, 41, 32, 23, 14 (E4 G4 B4 D5 F5)
   // [pitch, length in sixteenths]
   const TULJAK = [['B4',3],['B4',1],['B4',1],['A4',1],['B4',1],['C5',1],['D5',2],['D5',2],['B4',1],['A4',1],['B4',2]];
+  // The melody's figures, as [first note, number of notes]: long-short B B | B-A | B-C | D | D | B-A | B. In Tuljak albums the floating pieces are
+  // these figures (Mihkel 19.12.2026), the next three in order; the staff takes only the one that comes next.
+  const GR = [[0,2],[2,2],[4,2],[6,1],[7,1],[8,2],[10,1]];
+  const nextG = () => GR.findIndex(([s]) => s >= tune.length);                  // -1 when the melody is complete
   let tune = [];
-  if (mode === 'tuljak') { const n = Math.min(TULJAK.length, +(localStorage.getItem('esl-tuljak') || 0)); tune = TULJAK.slice(0, n); }
+  if (mode === 'tuljak') { const n = Math.min(TULJAK.length, +(localStorage.getItem('esl-tuljak') || 0)); tune = TULJAK.slice(0, Math.max(0, ...GR.map(([s, c]) => s + c).filter(e => e <= n))); }
   box.innerHTML = '<svg viewBox="0 0 430 66" preserveAspectRatio="xMaxYMid meet"><g class="jooned">' +
     [14,23,32,41,50].map((y, i) => `<path d="M34 ${y}q50 ${i % 2 ? -1 : 1} 99 0t99 0 99 0 96 0"/>`).join('') +
     '<path d="M34 14v36M427 14v36M423.5 14v36"/></g><g class="voti" transform="translate(4 11) scale(.3)"><path d="' +
@@ -110,9 +114,11 @@ if (!calm) {
     if (e.target.closest('.puhasta')) { tune = []; if (mode === 'tuljak') localStorage.removeItem('esl-tuljak'); draw(); pin(); return; }
     if (tune.length) play(tune);
   });
-  function accept(clientY) {
+  function accept(clientY, note) {
     if (mode === 'tuljak') {
-      if (tune.length < TULJAK.length) { tune = TULJAK.slice(0, tune.length + 1); localStorage.setItem('esl-tuljak', tune.length); }
+      const g = nextG();
+      if (g >= 0 && +note.dataset.g !== g) { play([['E4', 1], ['E4', 1]]); return false; }   // not this figure yet: two low taps, the piece goes back
+      if (g >= 0) { tune = TULJAK.slice(0, GR[g][0] + GR[g][1]); localStorage.setItem('esl-tuljak', tune.length); }
       draw(); play(tune);
     } else {
       const pt = new DOMPoint(0, clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -120,6 +126,7 @@ if (!calm) {
       if (tune.length >= MAX) tune.shift();
       tune.push([STEPS[k], 2]); draw(); play(tune.length >= MAX ? tune : [tune[tune.length - 1]]);
     }
+    return true;
   }
   // the staff sits left of the logo; while a note is in the hand, or further down the page once it holds notes, a copy is pinned to the window top
   let hand = null;
@@ -134,8 +141,9 @@ if (!calm) {
   function drop(x, y) {
     if (!hand) return; const r = box.getBoundingClientRect(), ok = y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24;
     const n = hand.note; hand.fly.remove(); hand = null; box.classList.remove('sihik');
-    if (ok) { n.remove(); setTimeout(spawn, 1200); } else n.classList.remove('voetud');   // a used note is gone; a new one appears somewhere else
-    if (ok) accept(Math.max(r.top, Math.min(r.bottom, y))); pin();
+    if (ok && accept(Math.max(r.top, Math.min(r.bottom, y)), n)) { n.remove(); setTimeout(spawn, 1200); }   // a used note is gone; a new one appears somewhere else
+    else { n.classList.remove('voetud'); if (ok) { n.classList.add('ei'); setTimeout(() => n.classList.remove('ei'), 600); } }
+    pin();
   }
   function arm(note) {
     note.addEventListener('contextmenu', e => e.preventDefault());
@@ -156,10 +164,26 @@ if (!calm) {
   // Notes float where they happen to appear: a few at a time, somewhere in the part of the page the reader is looking at.
   const room = document.querySelector('.lava'), WANT = innerWidth < 700 ? 2 : 3;
   const NOTE = '<svg viewBox="0 0 40 70"><title>Vii mind noodijoonele</title><path d="M27 6c0 14 1 30 0 46M27 7c5 3 9 8 8 16"/><ellipse cx="19" cy="55" rx="9" ry="6" transform="rotate(-18 19 55)"/></svg>';
+  function piece(ns) {                                                           // one note, or two under a beam that slants the way the melody moves
+    if (ns.length === 1) return NOTE;
+    const st = ns.map(([p]) => STEPS.indexOf(p)), lo = Math.min(...st), X = [14, 42], Y = st.map(s => 56 - (s - lo) * 7), top = Math.min(...Y) - 36;
+    const sy = i => top + (Y[i] - Math.min(...Y)) * .5, bx = i => X[i] + 7.5, dotted = ns[0][1] === 3;
+    let h = '<svg viewBox="0 0 60 70"><title>Vii mind noodijoonele</title>';
+    ns.forEach(([p, len], i) => { h += `<ellipse cx="${X[i]}" cy="${Y[i]}" rx="8" ry="5.5" transform="rotate(-18 ${X[i]} ${Y[i]})"/><path d="M${bx(i)} ${Y[i] - 1}V${sy(i)}"/>` +
+      (len === 3 ? `<circle class="t" cx="${X[i] + 14}" cy="${Y[i] - 3}" r="2.3"/>` : ''); });
+    const x0 = dotted ? bx(1) - 11 : bx(0), y0 = sy(0) + (sy(1) - sy(0)) * (x0 - bx(0)) / (bx(1) - bx(0));
+    return h + `<path class="tala" d="M${bx(0)} ${sy(0)}L${bx(1)} ${sy(1)}"/><path class="tala" d="M${x0} ${y0 + 8}L${bx(1)} ${sy(1) + 8}"/></svg>`;
+  }
   function spawn() {
     if (!room || room.querySelectorAll(':scope > .noot').length >= WANT) return;
     const r = room.getBoundingClientRect(), n = document.createElement('span');
     n.className = 'noot tulek'; n.innerHTML = NOTE;
+    if (mode === 'tuljak') {
+      const ng = nextG(), have = [...room.querySelectorAll(':scope > .noot')].map(x => +x.dataset.g);
+      let g = ng < 0 ? Math.floor(Math.random() * GR.length) : [ng, ng + 1, ng + 2].map(x => x % GR.length).find(x => !have.includes(x));
+      if (g === undefined) g = ng;
+      n.dataset.g = g; n.innerHTML = piece(TULJAK.slice(GR[g][0], GR[g][0] + GR[g][1])); if (GR[g][1] > 1) n.classList.add('paar');
+    }
     const y = innerHeight * (.24 + Math.random() * .6) - r.top;                  // inside the window, in the room's own coordinates
     n.style.left = (7 + Math.random() * 84) + '%'; n.style.top = Math.max(250, Math.min(r.height - 80, y)) + 'px';
     n.style.setProperty('--d', (-Math.random() * 4).toFixed(2) + 's');
