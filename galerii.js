@@ -67,3 +67,90 @@ if (!calm) {
   }));
   document.querySelectorAll('.urg').forEach(u => u.addEventListener('pointerenter', () => { if (Math.random() < .5) once(u, 'kikkis', 1900); }));
 }
+
+// 5. The golden notes game (Mihkel 19.12.2026). Bring a golden note to the staff: drag it with the mouse, or hold it for a moment on a phone
+//    (the page then stands still until you let go). Tuljak albums: every note reveals the next note of the opening of Miina Härma's "Tuljak"
+//    ("Terve vald oli kokku aetud"; read from the 1939 print Mihkel photographed; kept in this browser across the Tuljak albums).
+//    Elsewhere: your own tune -- where you drop the note sets its pitch. Click the staff to hear it; the cross starts over.
+(() => {
+  const box = document.querySelector('.noodijoon'); if (!box) return;
+  const mode = box.dataset.viis, NS = 'http://www.w3.org/2000/svg', MAX = 16, X0 = 50, DX = 23;
+  const STEPS = ['C4','D4','E4','F4','G4','A4','B4','C5','D5','E5','F5','G5','A5'];
+  const HZ = {C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880};
+  const yOf = p => 59 - STEPS.indexOf(p) * 4.5;                       // staff lines at y = 50, 41, 32, 23, 14 (E4 G4 B4 D5 F5)
+  // [pitch, length in sixteenths]
+  const TULJAK = [['B4',3],['B4',1],['B4',1],['A4',1],['B4',1],['C5',1],['D5',2],['D5',2],['B4',1],['A4',1],['B4',2]];
+  let tune = [];
+  if (mode === 'tuljak') { const n = Math.min(TULJAK.length, +(localStorage.getItem('esl-tuljak') || 0)); tune = TULJAK.slice(0, n); }
+  box.innerHTML = '<svg viewBox="0 0 430 66" preserveAspectRatio="xMaxYMid meet"><g class="jooned">' +
+    [14,23,32,41,50].map((y, i) => `<path d="M34 ${y}q50 ${i % 2 ? -1 : 1} 99 0t99 0 99 0 96 0"/>`).join('') +
+    '<path d="M34 14v36M427 14v36M423.5 14v36"/></g><g class="voti" transform="translate(4 11) scale(.3)"><path d="' +
+    document.querySelector('.logo path').getAttribute('d') + '" transform="translate(-40 -28)"/></g><g class="pead"></g>' +
+    '<g class="puhasta"><title>Alusta otsast</title><circle cx="417" cy="6" r="6"/><path d="M414 3l6 6M420 3l-6 6"/></g></svg><span class="silt2"></span>';
+  const svg = box.querySelector('svg'), heads = box.querySelector('.pead'), label = box.querySelector('.silt2');
+  function draw() {
+    heads.innerHTML = tune.map(([p], i) => { const x = X0 + i * DX, y = yOf(p), up = y > 30;
+      return (y > 54 ? `<path class="abi" d="M${x - 8} 59h16"/>` : '') + (y < 10 ? `<path class="abi" d="M${x - 8} 5h16"/>` : '') +
+        `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="3.7" transform="rotate(-20 ${x} ${y})"/><path d="M${up ? x + 4.6 : x - 4.6} ${y}v${up ? -24 : 24}"/>`; }).join('') +
+      (mode === 'tuljak' && tune.length > 6 ? `<path class="takt" d="M${X0 + 5.5 * DX} 14v36"/>` : '');
+    box.classList.toggle('taidetud', tune.length > 0);
+    label.textContent = mode === 'tuljak' ? (tune.length >= TULJAK.length ? 'Miina Härma „Tuljak“' : tune.length ? tune.length + ' / ' + TULJAK.length : '') : '';
+  }
+  let ac;
+  function play(list) {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { return; }
+    let t = ac.currentTime + .05; const unit = .15;                   // polka: a sixteenth every 0.15 s
+    list.forEach(([p, len]) => { const d = (len || 2) * unit, g = ac.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .25);
+      [[1, 'triangle', 1], [2, 'sine', .25]].forEach(([mul, type, vol]) => { const o = ac.createOscillator(), v = ac.createGain();
+        o.type = type; o.frequency.value = HZ[p] * mul; v.gain.value = vol; o.connect(v).connect(g); o.start(t); o.stop(t + d + .3); });
+      g.connect(ac.destination); t += d; });
+  }
+  svg.addEventListener('click', e => {
+    if (e.target.closest('.puhasta')) { tune = []; if (mode === 'tuljak') localStorage.removeItem('esl-tuljak'); draw(); pin(); return; }
+    if (tune.length) play(tune);
+  });
+  function accept(clientY) {
+    if (mode === 'tuljak') {
+      if (tune.length < TULJAK.length) { tune = TULJAK.slice(0, tune.length + 1); localStorage.setItem('esl-tuljak', tune.length); }
+      draw(); play(tune);
+    } else {
+      const pt = new DOMPoint(0, clientY).matrixTransform(svg.getScreenCTM().inverse());
+      const k = Math.max(0, Math.min(STEPS.length - 1, Math.round((59 - pt.y) / 4.5)));
+      if (tune.length >= MAX) tune.shift();
+      tune.push([STEPS[k], 2]); draw(); play(tune.length >= MAX ? tune : [tune[tune.length - 1]]);
+    }
+  }
+  // the staff sits left of the logo; while a note is in the hand, or further down the page once it holds notes, a copy is pinned to the window top
+  let hand = null;
+  function pin() { box.classList.toggle('kinni', scrollY > 170 && (!!hand || tune.length > 0)); }   // at the top of the page the staff is in view already
+  addEventListener('scroll', pin, { passive: true });
+  function lift(note, x, y) {
+    const fly = note.cloneNode(true); fly.classList.add('lend'); fly.removeAttribute('style'); document.body.append(fly);
+    note.classList.add('voetud'); hand = { note, fly }; move(x, y); pin(); if (navigator.vibrate) navigator.vibrate(12);
+  }
+  function move(x, y) { if (hand) { hand.fly.style.left = x + 'px'; hand.fly.style.top = y + 'px';
+    const r = box.getBoundingClientRect(); box.classList.toggle('sihik', y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24); } }
+  function drop(x, y) {
+    if (!hand) return; const r = box.getBoundingClientRect(), ok = y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24;
+    hand.fly.remove(); if (!ok) hand.note.classList.remove('voetud'); hand = null; box.classList.remove('sihik');
+    if (ok) accept(Math.max(r.top, Math.min(r.bottom, y))); pin();
+  }
+  document.querySelectorAll('.noot').forEach(note => {
+    note.addEventListener('contextmenu', e => e.preventDefault());
+    note.addEventListener('pointerdown', e => {                       // mouse and pen: lifts at once
+      if (e.pointerType === 'touch' || e.button) return; e.preventDefault(); lift(note, e.clientX, e.clientY);
+      const mv = ev => move(ev.clientX, ev.clientY), up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); drop(ev.clientX, ev.clientY); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    });
+    let timer = null, sx = 0, sy = 0;                                  // touch: hold still for 350 ms, then the note is in the hand and the page stops scrolling
+    note.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+      timer = setTimeout(() => { timer = null; lift(note, sx, sy); }, 350); }, { passive: true });
+    note.addEventListener('touchmove', e => { const t = e.touches[0];
+      if (hand) { e.preventDefault(); move(t.clientX, t.clientY); }
+      else if (timer && Math.hypot(t.clientX - sx, t.clientY - sy) > 9) { clearTimeout(timer); timer = null; } }, { passive: false });
+    const end = e => { if (timer) { clearTimeout(timer); timer = null; } if (hand) { const t = e.changedTouches[0]; e.preventDefault(); drop(t.clientX, t.clientY); } };
+    note.addEventListener('touchend', end); note.addEventListener('touchcancel', end);
+  });
+  draw(); pin();
+})();

@@ -11,7 +11,27 @@ a{color:var(--sinine);text-decoration:underline wavy var(--kuld);text-decoration
 a:hover{color:var(--tint)}
 :focus-visible{outline:3px dashed var(--kuld);outline-offset:4px}
 ul{list-style:none;margin:0;padding:0}
-.tagasi{position:relative;z-index:6;margin:0 4rem 1.2rem 0;min-height:1.9rem}
+.tagasi{position:relative;z-index:6;display:flex;align-items:center;gap:1.2rem;margin:0 6.8rem 1.2rem 0;min-height:82px}
+/* the staff of the golden notes game: left of the logo; pinned to the window top while a note is in the hand (galerii.js) */
+.noodijoon{position:relative;flex:1;min-width:0;max-width:540px;height:82px;margin-left:auto}
+.noodijoon svg{display:block;width:100%;height:100%;overflow:visible}
+.noodijoon .jooned path{fill:none;stroke:var(--tint);stroke-width:1.1;stroke-linecap:round;opacity:.8}
+.noodijoon .voti path{fill:var(--tint)}
+.noodijoon .pead ellipse{fill:var(--kuld);stroke:var(--tint);stroke-width:.9}
+.noodijoon .pead path{fill:none;stroke:var(--tint);stroke-width:1.3;stroke-linecap:round}
+.noodijoon .puhasta{cursor:pointer;display:none}
+.noodijoon.taidetud .puhasta{display:block}
+.noodijoon.taidetud svg{cursor:pointer}
+.noodijoon .puhasta circle{fill:var(--leht);stroke:var(--tint);stroke-width:1}
+.noodijoon .puhasta path{stroke:var(--tint);stroke-width:1.3;stroke-linecap:round}
+.noodijoon .silt2{position:absolute;right:1.4rem;top:100%;margin-top:-.5rem;font-size:1.05rem;white-space:nowrap}
+.noodijoon.sihik .jooned path{stroke:var(--kuld);stroke-width:2;opacity:1}
+.noodijoon.kinni{position:fixed;z-index:30;top:0;left:0;right:0;max-width:none;height:78px;padding:6px max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));background:var(--leht);box-shadow:0 2px 0 var(--tint),0 8px 18px rgba(11,27,56,.18)}
+.noodijoon.kinni svg{max-width:520px;margin:0 auto}
+.noodijoon.kinni .silt2{right:50%;translate:50% 0;margin-top:-1.2rem}
+.noot{pointer-events:auto !important;cursor:grab;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.noot.voetud{visibility:hidden}
+.noot.lend{position:fixed;z-index:40;width:34px;height:60px;margin:-46px 0 0 -17px;right:auto;bottom:auto;transform:rotate(8deg);pointer-events:none !important;cursor:grabbing;filter:none}
 
 /* one 3D room for the whole page; the eye sits near the top of the window */
 .lava{perspective:1000px;perspective-origin:50% 0}
@@ -93,5 +113,5 @@ dialog .eelmine{left:0;top:calc(50% - 1.6rem)}
 dialog .jargmine{right:0;top:calc(50% - 1.6rem)}
 dialog .sulge{right:0;top:0}
 @media(max-width:600px){body{font-size:1.25rem}.fotod{gap:3.6rem 1.4rem;padding:1rem 0 4rem}.albumid{gap:3.6rem 1.4rem;padding:1rem 0 4rem;justify-content:center}.kaart img{height:118px}.maa{height:100px}
- .silt{max-width:calc(100% - 4.4rem);margin:1.2rem 0 5rem;padding:.3rem .9rem .4rem}.silt h1{font-size:2.3rem}.logo{width:3rem;top:-2.2rem;right:.1rem}.kiri{margin:-1.5rem 0 3rem .2rem}}
+ .tagasi{margin-right:3.6rem;gap:.6rem}.silt{max-width:calc(100% - 4.4rem);margin:1.2rem 0 5rem;padding:.3rem .9rem .4rem}.silt h1{font-size:2.3rem}.logo{width:3rem;top:-2.2rem;right:.1rem}.kiri{margin:-1.5rem 0 3rem .2rem}}
 @media(prefers-reduced-motion:reduce){.kaart{transition:none;transform:rotateX(-5deg);opacity:1}}
