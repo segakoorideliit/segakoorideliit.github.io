@@ -133,10 +133,11 @@ if (!calm) {
     const r = box.getBoundingClientRect(); box.classList.toggle('sihik', y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24); } }
   function drop(x, y) {
     if (!hand) return; const r = box.getBoundingClientRect(), ok = y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24;
-    hand.fly.remove(); if (!ok) hand.note.classList.remove('voetud'); hand = null; box.classList.remove('sihik');
+    const n = hand.note; hand.fly.remove(); hand = null; box.classList.remove('sihik');
+    if (ok) { n.remove(); setTimeout(spawn, 1200); } else n.classList.remove('voetud');   // a used note is gone; a new one appears somewhere else
     if (ok) accept(Math.max(r.top, Math.min(r.bottom, y))); pin();
   }
-  document.querySelectorAll('.noot').forEach(note => {
+  function arm(note) {
     note.addEventListener('contextmenu', e => e.preventDefault());
     note.addEventListener('pointerdown', e => {                       // mouse and pen: lifts at once
       if (e.pointerType === 'touch' || e.button) return; e.preventDefault(); lift(note, e.clientX, e.clientY);
@@ -151,6 +152,24 @@ if (!calm) {
       else if (timer && Math.hypot(t.clientX - sx, t.clientY - sy) > 9) { clearTimeout(timer); timer = null; } }, { passive: false });
     const end = e => { if (timer) { clearTimeout(timer); timer = null; } if (hand) { const t = e.changedTouches[0]; e.preventDefault(); drop(t.clientX, t.clientY); } };
     note.addEventListener('touchend', end); note.addEventListener('touchcancel', end);
-  });
+  }
+  // Notes float where they happen to appear: a few at a time, somewhere in the part of the page the reader is looking at.
+  const room = document.querySelector('.lava'), WANT = innerWidth < 700 ? 2 : 3;
+  const NOTE = '<svg viewBox="0 0 40 70"><title>Vii mind noodijoonele</title><path d="M27 6c0 14 1 30 0 46M27 7c5 3 9 8 8 16"/><ellipse cx="19" cy="55" rx="9" ry="6" transform="rotate(-18 19 55)"/></svg>';
+  function spawn() {
+    if (!room || room.querySelectorAll(':scope > .noot').length >= WANT) return;
+    const r = room.getBoundingClientRect(), n = document.createElement('span');
+    n.className = 'noot tulek'; n.innerHTML = NOTE;
+    const y = innerHeight * (.24 + Math.random() * .6) - r.top;                  // inside the window, in the room's own coordinates
+    n.style.left = (7 + Math.random() * 84) + '%'; n.style.top = Math.max(250, Math.min(r.height - 80, y)) + 'px';
+    n.style.setProperty('--d', (-Math.random() * 4).toFixed(2) + 's');
+    room.append(n); arm(n); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.remove('tulek')));
+  }
+  function tidy() {                                                               // notes left far behind are let go; new ones appear near the reader
+    room.querySelectorAll(':scope > .noot:not(.voetud)').forEach(n => { const b = n.getBoundingClientRect(); if (b.bottom < -innerHeight * .7 || b.top > innerHeight * 1.7) n.remove(); });
+    for (let i = 0; i < WANT; i++) spawn();
+  }
+  let tt; addEventListener('scroll', () => { clearTimeout(tt); tt = setTimeout(tidy, 500); }, { passive: true });
+  if (room) tidy();
   draw(); pin();
 })();

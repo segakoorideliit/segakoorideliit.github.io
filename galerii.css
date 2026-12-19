@@ -30,9 +30,19 @@ ul{list-style:none;margin:0;padding:0}
 .noodijoon.kinni{position:fixed;z-index:30;top:0;left:0;right:0;max-width:none;height:78px;padding:6px max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));background:var(--leht);box-shadow:0 2px 0 var(--tint),0 8px 18px rgba(11,27,56,.18)}
 .noodijoon.kinni svg{max-width:520px;margin:0 auto}
 .noodijoon.kinni .silt2{right:50%;translate:50% 0;margin-top:-1.2rem}
-.noot{pointer-events:auto !important;cursor:grab;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* golden notes float where they happen to appear; when one is used up, another appears (Mihkel 19.12.2026) */
+.lava{position:relative}
+.noot{position:absolute;z-index:3;width:30px;height:52px;margin:-26px 0 0 -15px;transform:translateZ(130px);cursor:grab;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  transition:opacity .5s,scale .5s cubic-bezier(.2,1.6,.4,1)}
+.noot::before{content:"";position:absolute;inset:-12px}
+.noot.tulek{opacity:0;scale:.2}
+.noot svg{display:block;width:100%;height:100%;fill:none;stroke:var(--kuld);stroke-width:2.4;stroke-linecap:round;filter:url(#karm);animation:holju 4.2s ease-in-out var(--d,0s) infinite alternate}
+.noot ellipse{fill:var(--kuld)}
+@keyframes holju{from{transform:translateY(-8px) rotate(2deg)}to{transform:translateY(8px) rotate(13deg)}}
 .noot.voetud{visibility:hidden}
-.noot.lend{position:fixed;z-index:40;width:34px;height:60px;margin:-46px 0 0 -17px;right:auto;bottom:auto;transform:rotate(8deg);pointer-events:none !important;cursor:grabbing;filter:none}
+.noot.lend{position:fixed;z-index:40;margin:-44px 0 0 -15px;transform:rotate(8deg);pointer-events:none;cursor:grabbing;transition:none}
+.noot.lend svg{animation:none;filter:none}
+@media(prefers-reduced-motion:reduce){.noot svg{animation:none}}
 
 /* one 3D room for the whole page; the eye sits near the top of the window */
 .lava{perspective:1000px;perspective-origin:50% 0}
@@ -72,7 +82,7 @@ li.pysti:hover .kaart,.pysti .kaart:focus-visible{transform:rotateX(0deg) scale(
 .fotod .maa{top:auto;bottom:0;transform-origin:50% 100%;transform:rotateX(-90deg) translateY(45px)}
 .albumid .maa{top:56px;transform-origin:50% 100%;transform:rotateX(-90deg) translateY(45px)}
 /* far from the window nothing is drawn: albums run to a thousand photos (galerii.js sets .lahedal) */
-li:not(.lahedal) .kaart,li:not(.lahedal) .maa,li:not(.lahedal) .tutt,li:not(.lahedal) .urg,li:not(.lahedal) .noot{visibility:hidden}
+li:not(.lahedal) .kaart,li:not(.lahedal) .maa,li:not(.lahedal) .tutt,li:not(.lahedal) .urg{visibility:hidden}
 
 /* props: grass, rabbit holes and notes, nearer to the eye than the cards */
 .tutt{position:absolute;left:-36px;bottom:-4px;width:60px;height:74px;transform:translateZ(95px);cursor:default}
@@ -101,8 +111,6 @@ li:not(.lahedal) .kaart,li:not(.lahedal) .maa,li:not(.lahedal) .tutt,li:not(.lah
 .korvad .sees{fill:none;stroke:var(--kuld)}
 .kikkis .korvad svg{transform:translateY(0);animation:kikk 1.7s ease-in-out}
 @keyframes kikk{0%,100%{rotate:0deg}30%{rotate:-7deg}45%{rotate:5deg}60%{rotate:-4deg}75%{rotate:0deg}}
-.noot{position:absolute;right:-30px;bottom:-4px;width:30px;pointer-events:none;fill:none;stroke:var(--kuld);stroke-width:2.2;stroke-linecap:round;filter:url(#karm);transform:translateZ(120px) rotateZ(8deg)}
-.noot ellipse{fill:var(--kuld)}
 
 /* full-window view */
 dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--tint);color:var(--paber)}
