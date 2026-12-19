@@ -27,3 +27,5 @@ dialog .eelmine{left:0;top:calc(50% - 1.5rem)}
 dialog .jargmine{right:0;top:calc(50% - 1.5rem)}
 dialog .sulge{right:0;top:0}
 @media(max-width:600px){.fotod li{height:120px}.fotod img{min-width:80px}}
+footer{margin-top:3rem}
+.albumid a{display:block}
