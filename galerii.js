@@ -53,7 +53,59 @@ if ('IntersectionObserver' in window) {
   const near = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lahedal', e.isIntersecting)), { rootMargin: '700px 0px 700px 0px' });
   const up = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('pysti'); up.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   lis.forEach(li => { near.observe(li); up.observe(li); });
-} else lis.forEach(li => li.classList.add('lahedal', 'pysti'));
+  var nearProps = () => props.forEach(p => near.observe(p));
+} else { lis.forEach(li => li.classList.add('lahedal', 'pysti')); var nearProps = () => props.forEach(p => p.classList.add('lahedal')); }
+
+// 3b. Grass and rabbit holes lie on the free paper, wherever chance puts them and no card or text is in the way (Mihkel 19.12.2026: "uncoupling holes
+//     and tufts from gallery grid"). Chance is seeded by the page's address, so a page looks the same on every visit. They lie on the page itself,
+//     lower than the cards, so they keep their place beside the cards while the eye moves. Placed again when the window's width or the fonts change.
+const TUFT = "<span class=\"pesa\"><svg class=\"lind\" viewBox=\"0 0 40 40\"><path d=\"M9 39c-3-13 3-25 13-25 7 0 11 5 11 11M33 22l6-2-6-3M5 30c3-2 6-2 8 0\"/><circle cx=\"25\" cy=\"20\" r=\"1.7\"/></svg><svg class=\"rohi\" viewBox=\"0 0 60 40\"><path d=\"M8 38c1-12 4-20 9-27M14 38c0-9 1-17 4-25M20 38c2-10 6-17 12-22M28 38c0-13 2-22 5-31M34 38c1-9 4-15 8-20M41 38c1-8 5-13 10-17M4 38c14-2 34-2 52 0\"/></svg></span><svg class=\"viis\" viewBox=\"0 0 26 44\"><path d=\"M17 4c0 9 1 19 0 29M17 5c4 2 6 5 6 10\"/><ellipse cx=\"12\" cy=\"35\" rx=\"6\" ry=\"4\" transform=\"rotate(-18 12 35)\"/></svg><svg class=\"liblikas\" viewBox=\"0 0 40 30\"><g class=\"tiib\"><path d=\"M20 15C14 3 4 2 3 9c-1 6 8 8 17 6C12 17 7 21 9 25c3 4 9-2 11-10\"/></g><g class=\"tiib t2\"><path d=\"M20 15C26 3 36 2 37 9c1 6-8 8-17 6 8 2 13 6 11 10-3 4-9-2-11-10\"/></g><path class=\"keha\" d=\"M20 9v13M20 9c-1-3-3-5-5-5M20 9c1-3 3-5 5-5\"/></svg>";
+const HOLE = "<span class=\"auk\"></span><span class=\"korvad\"><svg viewBox=\"0 0 40 52\"><path d=\"M14 52C9 36 6 16 11 5c3-5 7 1 8 10 1 10 0 24-1 37M24 52c0-15 1-31 6-41 3-6 7-3 6 6-1 11-5 24-8 35\"/><path class=\"sees\" d=\"M13 14c-1 9 0 20 2 30M31 18c-2 9-4 18-5 27\"/></svg></span>";
+const props = [];
+if (lava && lis.length) {
+  document.querySelectorAll('li > .tutt, li > .urg').forEach(x => x.remove());      // pages built before this change carried them inside the cards
+  let seed = 7; for (const ch of location.pathname.replace(/index\.html$/, '')) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = s => () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const nT = Math.max(2, Math.round(lis.length * .26)), nH = Math.max(1, Math.round(lis.length * .11)), r0 = rnd(seed);
+  for (let i = 0; i < nT + nH; i++) {
+    const el = document.createElement('span'), tuft = i < nT; el.className = (tuft ? 'tutt' : 'urg') + ' vaba'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = tuft ? TUFT : HOLE; el.dataset.s = (.72 + r0() * .5).toFixed(2); el.style.setProperty('--s', el.dataset.s);
+    if (tuft && r0() < .5) el.style.setProperty('--f', -1);
+    props.push(el);
+  }
+  const at = el => { let x = 0, y = 0, w = el.offsetWidth, h = el.offsetHeight; for (; el && el !== lava; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; } return [x, y, x + w, y + h]; };
+  let lastW = 0;
+  const place = () => {
+    const W = lava.clientWidth, H = lava.scrollHeight, lists = [...lava.querySelectorAll('.fotod, .albumid')]; if (!lists.length) return;
+    lastW = W; const r = rnd(seed ^ 0x9E3779B9), B = 240, grid = new Map();
+    const put = q => { for (let k = Math.floor(q[1] / B); k <= Math.floor(q[3] / B); k++) (grid.get(k) || grid.set(k, []).get(k)).push(q); };
+    const hit = q => { for (let k = Math.floor(q[1] / B); k <= Math.floor(q[3] / B); k++) for (const o of grid.get(k) || []) if (q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]) return true; return false; };
+    // A card stands nearer the eye (translateZ, so up to 1.12 times bigger), and the eye moves with the window: 18 % down it, a little sideways after the mouse.
+    // So on screen a card slides away from the eye. Its room is stretched over every place the eye can be while the card is near the window (700px beyond
+    // it, as for .lahedal); so a prop clear of that room is clear of the card on screen.
+    const ih = innerHeight;
+    lis.forEach(li => {
+      const q = at(li), z = new DOMMatrix(getComputedStyle(li).transform).m43, kx = z / (1000 - z), ky = z / 1000;   // slide per px of distance from the eye: in the layout, on screen
+      put([Math.min(q[0], q[0] + kx * (q[0] - W * .58)) - 20, q[1] - ky * (.18 * ih + 700) - 18, Math.max(q[2], q[2] + kx * (q[2] - W * .42)) + 20, q[3] + ky * (.82 * ih + 700) + 34]);   // cards, with room for their shadow and their lean
+    });
+    lava.querySelectorAll('h2, .silt, .kiri, .logo, .tagasi').forEach(x => { const q = at(x); put([q[0] - 8, q[1] - 8, q[2] + 8, q[3] + 22]); });
+    const top = at(lists[0])[1] - 30, span = H - 60 - top;
+    props.forEach(el => {
+      const s = +el.dataset.s, w = (el.classList.contains('tutt') ? 60 : 46) * s, h = (el.classList.contains('tutt') ? 62 : 54) * s; let ok = false, q;
+      for (let n = 0; n < 60 && !ok; n++) { const x = 6 + r() * (W - w - 12), y = top + r() * span; q = [x, y, x + w, y + h]; ok = !hit(q); }
+      el.hidden = !ok; if (!ok) return;
+      put([q[0] - 14, q[1] - 14, q[2] + 14, q[3] + 14]);                                                    // props keep a little apart from each other too
+      el.style.left = (q[0] + w / 2) + 'px'; el.style.top = q[3] + 'px';                                   // the foot's middle; the box hangs above it
+      if (!el.parentNode) lava.append(el);
+    });
+  };
+  place();
+  addEventListener('resize', () => { if (lava.clientWidth !== lastW) place(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  addEventListener('load', place);
+}
+
+nearProps();
 
 // 4. The grass rustles under the pointer. Sometimes a bird looks out, sometimes a butterfly escapes. Rabbit holes are not always empty either.
 if (!calm) {
@@ -152,7 +204,7 @@ if (!calm) {
   // the rabbit sends back a puff of small notes with a chirp. The note is used up, and another appears as after the staff.
   const holes = [...document.querySelectorAll('.urg')]; let aim = null;
   function holeAt(x, y) {
-    return holes.find(u => { if (!u.closest('li').classList.contains('lahedal')) return false;
+    return holes.find(u => { if (u.hidden || !u.classList.contains('lahedal')) return false;
       const b = u.querySelector('.auk').getBoundingClientRect(); return x > b.left - 20 && x < b.right + 20 && y > b.top - 34 && y < b.bottom + 22; }) || null;
   }
   function whistle() {

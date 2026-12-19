@@ -125,6 +125,9 @@ li:not(.lahedal) .kaart,li:not(.lahedal) .maa,li:not(.lahedal) .tutt,li:not(.lah
 .purse svg{position:absolute;left:-6px;bottom:0;width:12px;height:21px;fill:none;stroke:var(--kuld);stroke-width:3;stroke-linecap:round;opacity:0;animation:purse 1.5s ease-out var(--v,0s) forwards}
 .purse ellipse{fill:var(--kuld)}
 @keyframes purse{0%{opacity:0;transform:translate(0,4px) scale(.4)}15%{opacity:1}55%{opacity:1;transform:translate(calc(var(--dx)*.7),-58px) rotate(14deg) scale(1)}100%{opacity:0;transform:translate(var(--dx),-88px) rotate(-10deg) scale(1.1)}}
+/* free props (galerii.js 3b): on the page itself, lower than the cards; left/top give the middle of the foot */
+.tutt.vaba,.urg.vaba{bottom:auto;transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(3px) scale(var(--s,1)) scaleX(var(--f,1))}
+.vaba:not(.lahedal){visibility:hidden}
 @media(prefers-reduced-motion:reduce){.purse{display:none}.auk{transition:none}}
 @keyframes kikk{0%,100%{rotate:0deg}30%{rotate:-7deg}45%{rotate:5deg}60%{rotate:-4deg}75%{rotate:0deg}}
 
