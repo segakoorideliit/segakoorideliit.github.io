@@ -10,13 +10,14 @@ h1,h2{font-family:'Amatic SC',Caveat,cursive;font-weight:700;line-height:1.05;ma
 h1{font-size:clamp(3rem,9vw,5.75rem)}
 h2{font-size:clamp(2.1rem,5vw,2.9rem);margin:3.25rem 0 1.25rem}
 h2::after{content:"";display:block;width:9rem;height:8px;margin-top:.2rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8'%3E%3Cpath d='M0 4q5-5 10 0t10 0 10 0 10 0' fill='none' stroke='%230B1B38' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x}
-header{position:relative}
+header{position:relative;padding-right:6rem}
 header p{margin:.35rem 0}
 .joon{display:block;width:min(30rem,92%);height:1.4rem;margin:.1rem 0 .7rem}
 .joon path{fill:none;stroke:var(--kuld);stroke-width:3;stroke-linecap:round}
-.hark{position:absolute;right:.5rem;top:-.5rem;width:6.5rem;height:8.5rem;rotate:9deg}
-.hark path{fill:none;stroke:var(--tint);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.hark .kuld{stroke:var(--kuld)}
+.logo{position:absolute;right:.25rem;top:-1rem;width:5.2rem;text-decoration:none}
+.logo svg{display:block;width:100%;height:auto}
+.logo path{fill:var(--tint)}
+.logo:hover path{fill:var(--sinine)}
 a{color:var(--sinine);text-decoration:underline wavy var(--kuld);text-decoration-thickness:1.5px;text-underline-offset:.2em}
 a:hover{color:var(--tint)}
 :focus-visible{outline:3px dashed var(--kuld);outline-offset:4px}
@@ -57,5 +58,5 @@ dialog button:hover{color:var(--kuld)}
 dialog .eelmine{left:0;top:calc(50% - 1.6rem)}
 dialog .jargmine{right:0;top:calc(50% - 1.6rem)}
 dialog .sulge{right:0;top:0}
-@media(max-width:600px){body{font-size:1.25rem}.fotod{gap:.5rem .2rem}.fotod li{contain-intrinsic-size:auto 180px auto 148px}.fotod img{height:118px}.hark{display:none}}
+@media(max-width:600px){body{font-size:1.25rem}.fotod{gap:.5rem .2rem}.fotod li{contain-intrinsic-size:auto 180px auto 148px}.fotod img{height:118px}.logo{width:3rem;top:-1.6rem}}
 @media(prefers-reduced-motion:reduce){.fotod li{transition:none}}
