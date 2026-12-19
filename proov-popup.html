@@ -37,7 +37,7 @@ ul{list-style:none;margin:0;padding:0}
 .kaart{display:block;position:relative;padding:8px;background:var(--leht);transform-origin:50% 100%;transform:rotateX(-88deg);opacity:0;
   transition:transform .75s cubic-bezier(.2,1.5,.35,1),opacity .2s;transition-delay:calc(var(--i) * 70ms)}
 .pysti .kaart{transform:rotateX(-5deg) rotateZ(calc((var(--i) - 2.5) * .7deg));opacity:1}
-.pysti .kaart:hover,.pysti .kaart:focus-visible{transform:translateZ(70px) translateY(-6px) rotateX(2deg);transition-delay:0s;transition-duration:.25s}
+.fotod li.pysti:hover .kaart,.pysti .kaart:focus-visible{transform:rotateX(0deg) scale(1.08);transition-delay:0s;transition-duration:.2s}  /* grows in place, from its foot: never leaves the pointer */
 .kaart::before{content:"";position:absolute;inset:-2px;border:2.6px solid var(--tint);filter:url(#karm);pointer-events:none}
 .kaart::after{content:"";position:absolute;inset:-5px -4px -3px -5px;border:1.2px solid var(--tint);rotate:.5deg;filter:url(#karm2);pointer-events:none;opacity:.75}
 .kaart img{display:block;height:176px;width:auto;max-width:100%;object-fit:cover}
