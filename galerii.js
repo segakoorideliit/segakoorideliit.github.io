@@ -109,9 +109,10 @@ if (!calm) {
       [[1, 'triangle', 1], [2, 'sine', .25]].forEach(([mul, type, vol]) => { const o = ac.createOscillator(), v = ac.createGain();
         o.type = type; o.frequency.value = HZ[p] * mul; v.gain.value = vol; o.connect(v).connect(g); o.start(t); o.stop(t + d + .3); });
       g.connect(ac.destination); t += d; });
+    lastDur = t - ac.currentTime;
   }
   svg.addEventListener('click', e => {
-    if (e.target.closest('.puhasta')) { tune = []; if (mode === 'tuljak') localStorage.removeItem('esl-tuljak'); draw(); pin(); return; }
+    if (e.target.closest('.puhasta')) { tune = []; if (mode === 'tuljak') localStorage.removeItem('esl-tuljak'); draw(); return; }
     if (tune.length) play(tune);
   });
   function accept(clientY, note) {
@@ -128,22 +129,33 @@ if (!calm) {
     }
     return true;
   }
-  // the staff sits left of the logo; while a note is in the hand, or further down the page once it holds notes, a copy is pinned to the window top
-  let hand = null;
-  function pin() { box.classList.toggle('kinni', scrollY > 170 && (!!hand || tune.length > 0)); }   // at the top of the page the staff is in view already
-  addEventListener('scroll', pin, { passive: true });
+  // The staff stays out of sight until the first note is picked up (Mihkel 19.12.2026). Its home is left of the logo. Picked up further down the
+  // page, a note calls the staff: it eases in at the top of the window, and eases out again when the tune has sounded.
+  let hand = null, outT = null, lastDur = 0;
+  const away = () => scrollY > 170;
+  function pinIn() {
+    clearTimeout(outT); box.classList.add('nahtav');
+    if (!away()) return;
+    if (box.classList.contains('kinni')) { box.classList.remove('lahkub'); return; }
+    box.classList.add('kinni', 'lahkub'); void box.offsetWidth; box.classList.remove('lahkub');
+  }
+  function pinOut(ms) {
+    clearTimeout(outT);
+    outT = setTimeout(() => { if (!box.classList.contains('kinni')) return; box.classList.add('lahkub'); setTimeout(() => box.classList.remove('kinni', 'lahkub'), 400); }, ms);
+  }
+  addEventListener('scroll', () => { if (!hand && !away()) { clearTimeout(outT); box.classList.remove('kinni', 'lahkub'); } }, { passive: true });
   function lift(note, x, y) {
     const fly = note.cloneNode(true); fly.classList.add('lend'); fly.removeAttribute('style'); document.body.append(fly);
-    note.classList.add('voetud'); hand = { note, fly }; move(x, y); pin(); if (navigator.vibrate) navigator.vibrate(12);
+    note.classList.add('voetud'); hand = { note, fly }; pinIn(); move(x, y); if (navigator.vibrate) navigator.vibrate(12);
   }
   function move(x, y) { if (hand) { hand.fly.style.left = x + 'px'; hand.fly.style.top = y + 'px';
     const r = box.getBoundingClientRect(); box.classList.toggle('sihik', y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24); } }
   function drop(x, y) {
     if (!hand) return; const r = box.getBoundingClientRect(), ok = y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24;
-    const n = hand.note; hand.fly.remove(); hand = null; box.classList.remove('sihik');
+    const n = hand.note; hand.fly.remove(); hand = null; box.classList.remove('sihik'); lastDur = 0;
     if (ok && accept(Math.max(r.top, Math.min(r.bottom, y)), n)) { n.remove(); setTimeout(spawn, 1200); }   // a used note is gone; a new one appears somewhere else
     else { n.classList.remove('voetud'); if (ok) { n.classList.add('ei'); setTimeout(() => n.classList.remove('ei'), 600); } }
-    pin();
+    pinOut(lastDur * 1000 + 1400);
   }
   function arm(note) {
     note.addEventListener('contextmenu', e => e.preventDefault());
@@ -195,5 +207,5 @@ if (!calm) {
   }
   let tt; addEventListener('scroll', () => { clearTimeout(tt); tt = setTimeout(tidy, 500); }, { passive: true });
   if (room) tidy();
-  draw(); pin();
+  draw();
 })();
