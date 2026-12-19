@@ -131,12 +131,16 @@ d.addEventListener('touchend', e => {
 d.addEventListener('close', () => { links[i].focus(); });
 
 // the eye: 18 % down the window, sliding sideways with the pointer; cards pop up when they come into view
-const lava=document.querySelector('.lava'); let mx=.5, tick=false;
+const lava=document.querySelector('.lava'); let mx=.5, cx=.5, tick=false;
+const SIDE=.16;   // how far the eye slides sideways with the pointer (share of the page width); .5 felt like too much (Mihkel 19.12.2026)
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function eye(){tick=false; const r=lava.getBoundingClientRect();
-  lava.style.perspectiveOrigin=(r.width*(.5+(mx-.5)*.5))+'px '+(innerHeight*.18-r.top)+'px';}
+  cx+=(mx-cx)*.08;                                   // glide towards the pointer instead of jumping with it
+  lava.style.perspectiveOrigin=(r.width*(.5+(cx-.5)*SIDE))+'px '+(innerHeight*.18-r.top)+'px';
+  if(Math.abs(mx-cx)>.002) ask();}
 function ask(){ if(!tick){tick=true; requestAnimationFrame(eye);} }
 addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
-addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'){mx=e.clientX/innerWidth; ask();} });
+if(!calm) addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'){mx=e.clientX/innerWidth; ask();} });
 eye();
 const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('pysti'); io.unobserve(e.target);} }),{rootMargin:'0px 0px -12% 0px'});
 document.querySelectorAll('.fotod li').forEach(li=>io.observe(li));
