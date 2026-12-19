@@ -1,31 +1,61 @@
-/* colours and fonts of segakoorideliit.ee */
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Unna:wght@700&display=swap');
+/* Inked version: dark blue ink on cream paper, gold for details. ESL's colours; all drawings are our own. */
+@import url('https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Caveat:wght@500;700&display=swap');
+:root{--tint:#0B1B38;--sinine:#3E4C97;--kuld:#BEB180;--paber:#F3EEDD;--leht:#FCFAF1}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:1280px;padding:2rem 1rem 4rem;background:#F8F7F2;color:#3E4C97;font:1rem/1.5 Nunito,sans-serif}
-h1,h2{font-family:Unna,serif;line-height:1.2;color:#0B1B38;margin:0}
-h1{font-size:clamp(2rem,5vw,3.25rem)}
-h2{font-size:1.6rem;margin:2.5rem 0 1rem}
-header p{margin:.4rem 0}
-a{color:#3E4C97}
-a:hover{color:#0B1B38}
-:focus-visible{outline:3px solid #BEB180;outline-offset:2px}
+html{background:var(--paber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .18 0 0 0 0 .11 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{margin:0 auto;max-width:1280px;min-height:100vh;padding:2.5rem 1.25rem 5rem;color:var(--tint);font:500 1.4rem/1.35 Caveat,cursive}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 58%,rgba(62,45,29,.22) 100%)}
+.peidus{position:absolute;width:0;height:0}
+h1,h2{font-family:'Amatic SC',Caveat,cursive;font-weight:700;line-height:1.05;margin:0;letter-spacing:.02em}
+h1{font-size:clamp(3rem,9vw,5.75rem)}
+h2{font-size:clamp(2.1rem,5vw,2.9rem);margin:3.25rem 0 1.25rem}
+h2::after{content:"";display:block;width:9rem;height:8px;margin-top:.2rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8'%3E%3Cpath d='M0 4q5-5 10 0t10 0 10 0 10 0' fill='none' stroke='%230B1B38' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x}
+header{position:relative}
+header p{margin:.35rem 0}
+.joon{display:block;width:min(30rem,92%);height:1.4rem;margin:.1rem 0 .7rem}
+.joon path{fill:none;stroke:var(--kuld);stroke-width:3;stroke-linecap:round}
+.hark{position:absolute;right:.5rem;top:-.5rem;width:6.5rem;height:8.5rem;rotate:9deg}
+.hark path{fill:none;stroke:var(--tint);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hark .kuld{stroke:var(--kuld)}
+a{color:var(--sinine);text-decoration:underline wavy var(--kuld);text-decoration-thickness:1.5px;text-underline-offset:.2em}
+a:hover{color:var(--tint)}
+:focus-visible{outline:3px dashed var(--kuld);outline-offset:4px}
 ul{list-style:none;margin:0;padding:0}
-.fotod{display:flex;flex-wrap:wrap;gap:6px}
-.fotod li{flex:1 1 auto;height:190px;max-width:100%}
-.fotod a{display:block;height:100%}
-.fotod img{height:100%;width:100%;min-width:120px;object-fit:cover;display:block}
-.fotod::after{content:"";flex:1000 0 0}
-.albumid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
-.albumid img{width:100%;height:190px;object-fit:cover;display:block;margin-bottom:.5rem}
-.albumid a{font-weight:700}
-.albumid p{margin:0}
-dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0B1B38;color:#F8F7F2}
-dialog img{width:100%;height:calc(100dvh - 3rem);object-fit:contain;display:block}
-dialog p{margin:0;height:3rem;line-height:3rem;text-align:center}
-dialog button{position:absolute;border:0;background:rgba(11,27,56,.65);color:#F8F7F2;font:2rem/1 Nunito,sans-serif;width:3rem;height:3rem;cursor:pointer}
-dialog .eelmine{left:0;top:calc(50% - 1.5rem)}
-dialog .jargmine{right:0;top:calc(50% - 1.5rem)}
+footer{margin-top:4rem}
+
+/* photos pinned to the page */
+.fotod{display:flex;flex-wrap:wrap;justify-content:center;gap:2.1rem 1.7rem;padding:.75rem 0}
+.fotod li{position:relative;transition:rotate .18s,scale .18s}
+.fotod li:nth-child(4n+1){rotate:-1.3deg}
+.fotod li:nth-child(4n+2){rotate:.9deg}
+.fotod li:nth-child(4n+3){rotate:-.5deg}
+.fotod li:nth-child(4n){rotate:1.5deg}
+.fotod li:nth-child(7n){rotate:-2deg}
+.fotod li:hover,.fotod li:focus-within{rotate:0deg;scale:1.05;z-index:2}
+.fotod li::before{content:"";position:absolute;z-index:1;top:-10px;left:calc(50% - 29px);width:58px;height:20px;background:rgba(190,177,128,.82);rotate:-3deg;filter:url(#karm);pointer-events:none}
+.fotod li:nth-child(3n)::before{left:38%;rotate:4deg}
+.fotod li:nth-child(5n)::before{left:55%;rotate:-6deg}
+.fotod a,.albumid a.kaas{display:block;position:relative;padding:8px;background:var(--leht);box-shadow:3px 4px 0 rgba(11,27,56,.13)}
+.fotod a::before,.albumid a.kaas::before{content:"";position:absolute;inset:-2px;border:2.6px solid var(--tint);filter:url(#karm);pointer-events:none}
+.fotod a::after,.albumid a.kaas::after{content:"";position:absolute;inset:-5px -4px -3px -5px;border:1.2px solid var(--tint);rotate:.5deg;filter:url(#karm2);pointer-events:none;opacity:.75}
+.fotod img{display:block;height:176px;width:auto;max-width:100%;object-fit:cover}
+
+/* album list */
+.albumid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2.5rem 2rem;padding-top:.5rem}
+.albumid li{rotate:-1deg}
+.albumid li:nth-child(2n){rotate:1.1deg}
+.albumid img{display:block;width:100%;height:200px;object-fit:cover}
+.albumid .nimi{display:block;margin-top:.9rem;font:700 2.1rem/1.05 'Amatic SC',Caveat,cursive}
+.albumid p{margin:.1rem 0 0}
+
+/* full-window view */
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--tint);color:var(--paber)}
+dialog img{width:100%;height:calc(100dvh - 3.25rem);object-fit:contain;display:block}
+dialog p{margin:0;height:3.25rem;line-height:3.25rem;text-align:center;font-size:1.6rem}
+dialog button{position:absolute;border:0;background:rgba(11,27,56,.6);color:var(--paber);font:700 2.6rem/1 'Amatic SC',Caveat,cursive;width:3.25rem;height:3.25rem;cursor:pointer}
+dialog button:hover{color:var(--kuld)}
+dialog .eelmine{left:0;top:calc(50% - 1.6rem)}
+dialog .jargmine{right:0;top:calc(50% - 1.6rem)}
 dialog .sulge{right:0;top:0}
-@media(max-width:600px){.fotod li{height:120px}.fotod img{min-width:80px}}
-footer{margin-top:3rem}
-.albumid a{display:block}
+@media(max-width:600px){body{font-size:1.25rem}.fotod{gap:1.6rem 1.1rem}.fotod img{height:118px}.hark{display:none}}
+@media(prefers-reduced-motion:reduce){.fotod li{transition:none}}
