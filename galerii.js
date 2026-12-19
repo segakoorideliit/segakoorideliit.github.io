@@ -148,7 +148,41 @@ if (!calm) {
     const fly = note.cloneNode(true); fly.classList.add('lend'); fly.removeAttribute('style'); document.body.append(fly);
     note.classList.add('voetud'); hand = { note, fly }; pinIn(); move(x, y); if (navigator.vibrate) navigator.vibrate(12);
   }
+  // A note dropped into a rabbit hole (Mihkel 19.12.2026): it tumbles in with a falling whistle and a thump; a moment later the ears come up and
+  // the rabbit sends back a puff of small notes with a chirp. The note is used up, and another appears as after the staff.
+  const holes = [...document.querySelectorAll('.urg')]; let aim = null;
+  function holeAt(x, y) {
+    return holes.find(u => { if (!u.closest('li').classList.contains('lahedal')) return false;
+      const b = u.querySelector('.auk').getBoundingClientRect(); return x > b.left - 20 && x < b.right + 20 && y > b.top - 34 && y < b.bottom + 22; }) || null;
+  }
+  function whistle() {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { return; }
+    const t = ac.currentTime + .03, o = ac.createOscillator(), g = ac.createGain(), b = ac.createOscillator(), bg = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(150, t + .5);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .03); g.gain.linearRampToValueAtTime(0, t + .5);
+    b.type = 'sine'; b.frequency.setValueAtTime(110, t + .55); b.frequency.exponentialRampToValueAtTime(55, t + .75);
+    bg.gain.setValueAtTime(0, t + .55); bg.gain.linearRampToValueAtTime(.4, t + .56); bg.gain.exponentialRampToValueAtTime(.001, t + .8);
+    o.connect(g).connect(ac.destination); b.connect(bg).connect(ac.destination); o.start(t); o.stop(t + .55); b.start(t + .55); b.stop(t + .85);
+  }
+  function swallow(u, fly, x, y) {
+    const b = u.querySelector('.auk').getBoundingClientRect(), dx = b.left + b.width / 2 - x, dy = b.top + b.height / 2 - y + 30;
+    whistle(); u.classList.remove('neelab');
+    let over = false; const done = () => { if (over) return; over = true; fly.remove(); u.classList.add('mats'); setTimeout(() => u.classList.remove('mats'), 400); };
+    if (calm || !fly.animate) done();
+    else fly.animate([{ transform: 'rotate(8deg)', opacity: 1 }, { transform: `translate(${dx * .55}px,${Math.min(dy, 0) - 46}px) rotate(-30deg)`, opacity: 1, offset: .4 },
+      { transform: `translate(${dx}px,${dy - 14}px) rotate(150deg) scale(.6)`, opacity: 1, offset: .85 }, { transform: `translate(${dx}px,${dy + 8}px) rotate(200deg) scale(.1)`, opacity: 0 }],
+      { duration: 580, easing: 'ease-in', fill: 'forwards' }).onfinish = done;
+    setTimeout(done, 700);                                             // in case the animation never reports its end
+    setTimeout(() => {
+      u.classList.remove('kikkis'); void u.offsetWidth; u.classList.add('kikkis'); setTimeout(() => u.classList.remove('kikkis'), 1900);
+      const p = document.createElement('span'); p.className = 'purse';
+      p.innerHTML = [-26, 4, 30].map((d, i) => `<svg viewBox="0 0 40 70" style="--dx:${d + Math.round(Math.random() * 14 - 7)}px;--v:${i * .13}s"><path d="M27 6c0 14 1 30 0 46M27 7c5 3 9 8 8 16"/><ellipse cx="19" cy="55" rx="9" ry="6" transform="rotate(-18 19 55)"/></svg>`).join('');
+      u.append(p); setTimeout(() => p.remove(), 2200);
+      play([['E5', 1], ['G5', 1], ['A5', 2]]);
+    }, 1150);
+  }
   function move(x, y) { if (hand) { hand.fly.style.left = x + 'px'; hand.fly.style.top = y + 'px';
+    const h = holeAt(x, y); if (h !== aim) { if (aim) aim.classList.remove('neelab'); if (h) h.classList.add('neelab'); aim = h; }
     const r = box.getBoundingClientRect(); box.classList.toggle('sihik', y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24); } }
   // A note let go anywhere else stays where it was dropped (Mihkel 19.12.2026). It floats nearer to the eye than the page (130 px of 1000), so
   // its place on the page is pulled towards the eye by that share, and it then appears exactly under the pointer.
@@ -160,7 +194,10 @@ if (!calm) {
   }
   function drop(x, y) {
     if (!hand) return; const r = box.getBoundingClientRect(), ok = y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24;
-    const n = hand.note; hand.fly.remove(); hand = null; box.classList.remove('sihik'); lastDur = 0;
+    const n = hand.note, fly = hand.fly, hole = ok ? null : holeAt(x, y); hand = null; box.classList.remove('sihik'); lastDur = 0;
+    if (aim) { aim.classList.remove('neelab'); aim = null; }
+    if (hole) { swallow(hole, fly, x, y); n.remove(); setTimeout(spawn, 2600); pinOut(1400); return; }
+    fly.remove();
     if (ok && accept(Math.max(r.top, Math.min(r.bottom, y)), n)) { n.remove(); setTimeout(spawn, 1200); }   // a used note is gone; a new one appears somewhere else
     else { settle(n, x, y); n.classList.remove('voetud'); if (ok) { n.classList.add('ei'); setTimeout(() => n.classList.remove('ei'), 600); } }
     pinOut(lastDur * 1000 + 1400);
