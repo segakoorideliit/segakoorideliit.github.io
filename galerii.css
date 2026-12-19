@@ -58,5 +58,5 @@ dialog button:hover{color:var(--kuld)}
 dialog .eelmine{left:0;top:calc(50% - 1.6rem)}
 dialog .jargmine{right:0;top:calc(50% - 1.6rem)}
 dialog .sulge{right:0;top:0}
-@media(max-width:600px){body{font-size:1.25rem}.fotod{gap:.5rem .2rem}.fotod li{contain-intrinsic-size:auto 180px auto 148px}.fotod img{height:118px}.logo{width:3rem;top:-1.6rem}}
+@media(max-width:600px){body{font-size:1.25rem}.fotod{gap:.5rem .2rem}.fotod li{contain-intrinsic-size:auto 168px auto 122px}.fotod img{height:100px}.logo{width:3rem;top:-1.6rem}}
 @media(prefers-reduced-motion:reduce){.fotod li{transition:none}}
