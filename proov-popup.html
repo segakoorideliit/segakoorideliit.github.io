@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Laulupeotule toomine, Kärdla-Lohusalu (katse)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Caveat:wght@500;700&display=swap');
+:root{--tint:#0B1B38;--sinine:#3E4C97;--kuld:#BEB180;--paber:#F3EEDD;--leht:#FCFAF1}
+*{box-sizing:border-box}
+html{background:var(--paber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .18 0 0 0 0 .11 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{margin:0 auto;max-width:1280px;padding:2.5rem 1.25rem 9rem;color:var(--tint);font:500 1.4rem/1.35 Caveat,cursive;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(62,45,29,.3) 100%)}
+.peidus{position:absolute;width:0;height:0}
+a{color:var(--sinine);text-decoration:underline wavy var(--kuld);text-underline-offset:.2em}
+:focus-visible{outline:3px dashed var(--kuld);outline-offset:4px}
+ul{list-style:none;margin:0;padding:0}
+
+/* one 3D room for the whole page; the eye sits near the top of the window and follows scroll and pointer (script below) */
+.lava{perspective:1000px;perspective-origin:50% 0}
+.lava,.lava ul,.lava li,.silt{transform-style:preserve-3d}
+
+/* the title: a sign on two posts */
+.silt{position:relative;display:inline-block;margin:1rem 0 5.5rem 1rem;padding:.5rem 1.6rem .7rem;background:var(--leht);transform-origin:50% 100%;transform:translateZ(70px) rotateX(-7deg) rotateZ(-1.2deg);box-shadow:0 0 0 1px rgba(11,27,56,.08)}
+.silt::before{content:"";position:absolute;inset:-3px;border:3px solid var(--tint);filter:url(#karm);pointer-events:none}
+.silt::after{content:"";position:absolute;left:14%;right:14%;top:100%;height:3.4rem;border:solid var(--tint);border-width:0 5px;filter:url(#karm2)}
+.silt h1{margin:0;font:700 clamp(2.6rem,7vw,4.8rem)/1.05 'Amatic SC',Caveat,cursive;letter-spacing:.02em}
+.silt p{margin:.1rem 0 0}
+.logo{position:absolute;right:1rem;top:1.5rem;width:4.6rem;transform:translateZ(-120px)}
+.logo svg{display:block;width:100%;height:auto}
+
+/* photos: cards standing on the page */
+.fotod{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5.2rem 3rem;padding:1rem 0 3rem}
+.fotod li{position:relative;transform:translateZ(calc((var(--i) - 2.5) * 34px))}
+.kaart{display:block;position:relative;padding:8px;background:var(--leht);transform-origin:50% 100%;transform:rotateX(-88deg);opacity:0;
+  transition:transform .75s cubic-bezier(.2,1.5,.35,1),opacity .2s;transition-delay:calc(var(--i) * 70ms)}
+.pysti .kaart{transform:rotateX(-5deg) rotateZ(calc((var(--i) - 2.5) * .7deg));opacity:1}
+.pysti .kaart:hover,.pysti .kaart:focus-visible{transform:translateZ(70px) translateY(-6px) rotateX(2deg);transition-delay:0s;transition-duration:.25s}
+.kaart::before{content:"";position:absolute;inset:-2px;border:2.6px solid var(--tint);filter:url(#karm);pointer-events:none}
+.kaart::after{content:"";position:absolute;inset:-5px -4px -3px -5px;border:1.2px solid var(--tint);rotate:.5deg;filter:url(#karm2);pointer-events:none;opacity:.75}
+.kaart img{display:block;height:176px;width:auto;max-width:100%;object-fit:cover}
+/* the patch of page under each card, with its shadow: lies flat, so it stretches and slides as the eye moves */
+.maa{position:absolute;left:-10%;bottom:0;width:120%;height:150px;transform-origin:50% 100%;transform:rotateX(-90deg) translateY(45px);pointer-events:none;
+  background:radial-gradient(ellipse 46% 30% at 54% 62%,rgba(11,27,56,.34),rgba(11,27,56,.12) 60%,transparent 72%)}
+.rohi,.noot{position:absolute;bottom:-4px;pointer-events:none;fill:none;stroke:var(--tint);stroke-width:2.2;stroke-linecap:round;filter:url(#karm)}
+.rohi{left:-34px;width:60px;transform:translateZ(95px)}
+.noot{right:-30px;width:30px;stroke:var(--kuld);transform:translateZ(120px) rotateZ(8deg)}
+.noot ellipse{fill:var(--kuld)}
+.tagasi{position:relative;z-index:6}
+
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--tint);color:var(--paber)}
+dialog img{width:100%;height:calc(100dvh - 3.25rem);object-fit:contain;display:block}
+dialog p{margin:0;height:3.25rem;line-height:3.25rem;text-align:center;font-size:1.6rem}
+dialog button{position:absolute;border:0;background:rgba(11,27,56,.6);color:var(--paber);font:700 2.6rem/1 'Amatic SC',Caveat,cursive;width:3.25rem;height:3.25rem;cursor:pointer}
+dialog .eelmine{left:0;top:calc(50% - 1.6rem)} dialog .jargmine{right:0;top:calc(50% - 1.6rem)} dialog .sulge{right:0;top:0}
+@media(max-width:600px){.fotod{gap:3.6rem 1.4rem}.kaart img{height:118px}.maa{height:100px}.silt{margin-left:0}.logo{display:none}}
+@media(prefers-reduced-motion:reduce){.kaart{transition:none;transform:rotateX(-5deg);opacity:1}}
+</style>
+</head>
+<body>
+<svg class="peidus" aria-hidden="true" focusable="false"><defs>
+<filter id="karm" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="karm2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="11" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="7" xChannelSelector="G" yChannelSelector="R"/></filter>
+</defs></svg>
+<p class="tagasi"><a href="2009-06-30-laulupeotuli.html">Tavaline vaade</a> &middot; katse: püstiraamat</p>
+<main class="lava">
+<a class="logo" href="https://segakoorideliit.ee/" aria-label="Eesti Segakooride Liit"><svg viewBox="40 28 74 146" width="74" height="146" fill="#0B1B38" aria-hidden="true"><filter id="logokarm" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="2.6"/></filter><path filter="url(#logokarm)" d="M63.49,85.28v26.46c0,4.86,3.95,8.81,8.81,8.81v2.6c-6.29,0-11.41-5.12-11.41-11.41V84.26 C61.73,84.64,62.6,84.98,63.49,85.28z M72.3,45.91c-6.29,0-11.41,5.12-11.41,11.41v19.16c-2.77-1.8-5.12-4.25-6.78-7.17 c-1.8-3.15-2.75-6.74-2.75-10.37C51.35,47.4,60.75,38,72.3,38v-2.6c-12.98,0-23.55,10.56-23.55,23.55c0,4.09,1.07,8.12,3.09,11.66 c3.6,6.31,10.04,10.67,17.21,11.66v0c1.1,0.15,2.19,0.23,3.25,0.23v-2.6c-0.94,0-1.91-0.07-2.89-0.2h0 c-2.06-0.28-4.06-0.89-5.92-1.76V57.32c0-4.86,3.95-8.81,8.81-8.81c4.86,0,8.81,3.95,8.81,8.81v1.63h2.6v-1.63 C83.71,51.03,78.59,45.91,72.3,45.91z M104.96,110.21c0,13.52-9.02,24.97-21.35,28.66v21.61h0c0,0,0,0,0,0 c0,2.99-4.01,5.41-8.97,5.41s-8.97-2.42-8.97-5.41c0-2.99,4.01-5.41,8.97-5.41c2.49,0,4.74,0.61,6.37,1.6v-17.15 c-1.93,0.39-3.92,0.6-5.96,0.6c-16.49,0-29.91-13.42-29.91-29.91h2.6c0,15.06,12.25,27.31,27.31,27.31c2.05,0,4.04-0.23,5.96-0.65 V80.86l1.63,0.43c7.72,2.02,14.42,7.16,18.39,14.12C103.6,99.9,104.96,105.02,104.96,110.21z M102.36,110.21 c0-4.74-1.24-9.41-3.59-13.52c-3.35-5.86-8.81-10.31-15.16-12.41v51.87C94.49,132.55,102.36,122.28,102.36,110.21z"/></svg></a>
+<div class="silt"><h1>Laulupeotule toomine, Kärdla-Lohusalu</h1><p>30.06.2009, 22 fotot</p></div>
+<ul class="fotod">
+<li style="--i:0"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0001.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0001.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 1"></a></li>
+<li style="--i:1"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0002.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0002.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 2"></a><svg class="rohi" viewBox="0 0 60 40" aria-hidden="true"><path d="M8 38c1-12 4-20 9-27M14 38c0-9 1-17 4-25M20 38c2-10 6-17 12-22M28 38c0-13 2-22 5-31M34 38c1-9 4-15 8-20M41 38c1-8 5-13 10-17M4 38c14-2 34-2 52 0"/></svg></li>
+<li style="--i:2"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0003.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0003.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 3"></a></li>
+<li style="--i:3"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0004.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0004.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 4"></a><svg class="noot" viewBox="0 0 40 70" aria-hidden="true"><path d="M27 6c0 14 1 30 0 46M27 7c5 3 9 8 8 16"/><ellipse cx="19" cy="55" rx="9" ry="6" transform="rotate(-18 19 55)"/></svg></li>
+<li style="--i:4"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0005.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0005.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 5"></a><svg class="rohi" viewBox="0 0 60 40" aria-hidden="true"><path d="M8 38c1-12 4-20 9-27M14 38c0-9 1-17 4-25M20 38c2-10 6-17 12-22M28 38c0-13 2-22 5-31M34 38c1-9 4-15 8-20M41 38c1-8 5-13 10-17M4 38c14-2 34-2 52 0"/></svg></li>
+<li style="--i:5"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0006.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0006.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 6"></a></li>
+<li style="--i:0"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0007.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0007.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 7"></a></li>
+<li style="--i:1"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0008.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0008.webp" width="300" height="400" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 8"></a><svg class="rohi" viewBox="0 0 60 40" aria-hidden="true"><path d="M8 38c1-12 4-20 9-27M14 38c0-9 1-17 4-25M20 38c2-10 6-17 12-22M28 38c0-13 2-22 5-31M34 38c1-9 4-15 8-20M41 38c1-8 5-13 10-17M4 38c14-2 34-2 52 0"/></svg></li>
+<li style="--i:2"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0009.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0009.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 9"></a></li>
+<li style="--i:3"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0010.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0010.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 10"></a></li>
+<li style="--i:4"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0011.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0011.webp" width="300" height="400" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 11"></a><svg class="rohi" viewBox="0 0 60 40" aria-hidden="true"><path d="M8 38c1-12 4-20 9-27M14 38c0-9 1-17 4-25M20 38c2-10 6-17 12-22M28 38c0-13 2-22 5-31M34 38c1-9 4-15 8-20M41 38c1-8 5-13 10-17M4 38c14-2 34-2 52 0"/></svg></li>
+<li style="--i:5"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0012.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0012.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 12"></a></li>
+<li style="--i:0"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0013.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0013.webp" width="300" height="400" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 13"></a></li>
+<li style="--i:1"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0014.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0014.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 14"></a><svg class="rohi" viewBox="0 0 60 40" aria-hidden="true"><path d="M8 38c1-12 4-20 9-27M14 38c0-9 1-17 4-25M20 38c2-10 6-17 12-22M28 38c0-13 2-22 5-31M34 38c1-9 4-15 8-20M41 38c1-8 5-13 10-17M4 38c14-2 34-2 52 0"/></svg></li>
+<li style="--i:2"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0015.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0015.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 15"></a></li>
+<li style="--i:3"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0016.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0016.webp" width="400" height="300" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 16"></a></li>
+<li style="--i:4"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0017.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0017.webp" width="400" height="274" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 17"></a><svg class="rohi" viewBox="0 0 60 40" aria-hidden="true"><path d="M8 38c1-12 4-20 9-27M14 38c0-9 1-17 4-25M20 38c2-10 6-17 12-22M28 38c0-13 2-22 5-31M34 38c1-9 4-15 8-20M41 38c1-8 5-13 10-17M4 38c14-2 34-2 52 0"/></svg></li>
+<li style="--i:5"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0018.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0018.webp" width="400" height="273" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 18"></a><svg class="noot" viewBox="0 0 40 70" aria-hidden="true"><path d="M27 6c0 14 1 30 0 46M27 7c5 3 9 8 8 16"/><ellipse cx="19" cy="55" rx="9" ry="6" transform="rotate(-18 19 55)"/></svg></li>
+<li style="--i:0"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0019.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0019.webp" width="400" height="262" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 19"></a></li>
+<li style="--i:1"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0020.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0020.webp" width="400" height="272" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 20"></a><svg class="rohi" viewBox="0 0 60 40" aria-hidden="true"><path d="M8 38c1-12 4-20 9-27M14 38c0-9 1-17 4-25M20 38c2-10 6-17 12-22M28 38c0-13 2-22 5-31M34 38c1-9 4-15 8-20M41 38c1-8 5-13 10-17M4 38c14-2 34-2 52 0"/></svg></li>
+<li style="--i:2"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0021.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0021.webp" width="400" height="271" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 21"></a></li>
+<li style="--i:3"><span class="maa"></span><a class="kaart" href="/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0022.webp"><img src="pisi/2009-06-30-laulupeotuli/2009-06-30_laulupeotuli_0022.webp" width="265" height="400" alt="Laulupeotule toomine, Kärdla-Lohusalu 2009, foto 22"></a></li>
+</ul>
+</main>
+<dialog id="vaade" aria-label="Foto"><img alt=""><p></p>
+<button class="eelmine" aria-label="Eelmine foto">&#8249;</button><button class="jargmine" aria-label="Järgmine foto">&#8250;</button><button class="sulge" aria-label="Sulge">&#215;</button></dialog>
+<script>
+// Opens photos in a full-window view; without JavaScript the links open the photo itself.
+const links = [...document.querySelectorAll('.fotod a')], d = document.getElementById('vaade');
+const img = d.querySelector('img'), txt = d.querySelector('p');
+let i = 0, x0 = null;
+function show(n) {
+  i = (n + links.length) % links.length;
+  img.src = links[i].href;
+  img.alt = links[i].querySelector('img').alt;
+  txt.textContent = (i + 1) + ' / ' + links.length;
+  new Image().src = links[(i + 1) % links.length].href;
+}
+links.forEach((a, n) => a.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); show(n); d.showModal();
+}));
+d.querySelector('.eelmine').onclick = () => show(i - 1);
+d.querySelector('.jargmine').onclick = () => show(i + 1);
+d.querySelector('.sulge').onclick = () => d.close();
+d.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') show(i - 1);
+  if (e.key === 'ArrowRight') show(i + 1);
+});
+d.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+d.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+});
+d.addEventListener('close', () => { links[i].focus(); });
+
+// the eye: 18 % down the window, sliding sideways with the pointer; cards pop up when they come into view
+const lava=document.querySelector('.lava'); let mx=.5, tick=false;
+function eye(){tick=false; const r=lava.getBoundingClientRect();
+  lava.style.perspectiveOrigin=(r.width*(.5+(mx-.5)*.9))+'px '+(innerHeight*.18-r.top)+'px';}
+function ask(){ if(!tick){tick=true; requestAnimationFrame(eye);} }
+addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
+addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'){mx=e.clientX/innerWidth; ask();} });
+eye();
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('pysti'); io.unobserve(e.target);} }),{rootMargin:'0px 0px -12% 0px'});
+document.querySelectorAll('.fotod li').forEach(li=>io.observe(li));
+</script>
+</body>
+</html>
