@@ -150,11 +150,19 @@ if (!calm) {
   }
   function move(x, y) { if (hand) { hand.fly.style.left = x + 'px'; hand.fly.style.top = y + 'px';
     const r = box.getBoundingClientRect(); box.classList.toggle('sihik', y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24); } }
+  // A note let go anywhere else stays where it was dropped (Mihkel 19.12.2026). It floats nearer to the eye than the page (130 px of 1000), so
+  // its place on the page is pulled towards the eye by that share, and it then appears exactly under the pointer.
+  function settle(n, x, y) {
+    if (!room) return; const r = room.getBoundingClientRect(), [ex, ey] = (room.style.perspectiveOrigin || '').split(' ').map(parseFloat), k = .87;
+    const px = x - r.left, py = y - 18 - r.top;
+    n.style.left = (isNaN(ex) ? px : ex + (px - ex) * k) + 'px';
+    n.style.top = Math.max(0, Math.min(r.height - 40, isNaN(ey) ? py : ey + (py - ey) * k)) + 'px';
+  }
   function drop(x, y) {
     if (!hand) return; const r = box.getBoundingClientRect(), ok = y > r.top - 24 && y < r.bottom + 24 && x > r.left - 24 && x < r.right + 24;
     const n = hand.note; hand.fly.remove(); hand = null; box.classList.remove('sihik'); lastDur = 0;
     if (ok && accept(Math.max(r.top, Math.min(r.bottom, y)), n)) { n.remove(); setTimeout(spawn, 1200); }   // a used note is gone; a new one appears somewhere else
-    else { n.classList.remove('voetud'); if (ok) { n.classList.add('ei'); setTimeout(() => n.classList.remove('ei'), 600); } }
+    else { settle(n, x, y); n.classList.remove('voetud'); if (ok) { n.classList.add('ei'); setTimeout(() => n.classList.remove('ei'), 600); } }
     pinOut(lastDur * 1000 + 1400);
   }
   function arm(note) {
