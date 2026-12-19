@@ -89,9 +89,9 @@ if (!calm) {
     '<g class="puhasta"><title>Alusta otsast</title><circle cx="417" cy="6" r="6"/><path d="M414 3l6 6M420 3l-6 6"/></g></svg><span class="silt2"></span>';
   const svg = box.querySelector('svg'), heads = box.querySelector('.pead'), label = box.querySelector('.silt2');
   function draw() {
-    heads.innerHTML = tune.map(([p], i) => { const x = X0 + i * DX, y = yOf(p), up = y > 30;
+    heads.innerHTML = tune.map(([p, len], i) => { const x = X0 + i * DX, y = yOf(p), up = y > 30;
       return (y > 54 ? `<path class="abi" d="M${x - 8} 59h16"/>` : '') + (y < 10 ? `<path class="abi" d="M${x - 8} 5h16"/>` : '') +
-        `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="3.7" transform="rotate(-20 ${x} ${y})"/><path d="M${up ? x + 4.6 : x - 4.6} ${y}v${up ? -24 : 24}"/>`; }).join('') +
+        (len === 3 ? `<circle class="punkt" cx="${x + 9}" cy="${y - (Math.round(y / 4.5) % 2 ? 0 : 2.2)}" r="1.5"/>` : '') + `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="3.7" transform="rotate(-20 ${x} ${y})"/><path d="M${up ? x + 4.6 : x - 4.6} ${y}v${up ? -24 : 24}"/>`; }).join('') +
       (mode === 'tuljak' && tune.length > 6 ? `<path class="takt" d="M${X0 + 5.5 * DX} 14v36"/>` : '');
     box.classList.toggle('taidetud', tune.length > 0);
     label.textContent = mode === 'tuljak' ? (tune.length >= TULJAK.length ? 'Miina Härma „Tuljak“' : tune.length ? tune.length + ' / ' + TULJAK.length : '') : '';
@@ -101,7 +101,7 @@ if (!calm) {
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { return; }
     let t = ac.currentTime + .05; const unit = .15;                   // polka: a sixteenth every 0.15 s
     list.forEach(([p, len]) => { const d = (len || 2) * unit, g = ac.createGain();
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .25);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.24, t + .015); g.gain.setValueAtTime(.24, t + d * .8); g.gain.linearRampToValueAtTime(0, t + d * .97);
       [[1, 'triangle', 1], [2, 'sine', .25]].forEach(([mul, type, vol]) => { const o = ac.createOscillator(), v = ac.createGain();
         o.type = type; o.frequency.value = HZ[p] * mul; v.gain.value = vol; o.connect(v).connect(g); o.start(t); o.stop(t + d + .3); });
       g.connect(ac.destination); t += d; });
